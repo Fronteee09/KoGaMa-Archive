@@ -409,16 +409,22 @@
         </div>
 
         <div class="form-group">
+          <label for="editUsernameInput">Edit Username</label>
+          <input type="text" id="editUsernameInput" placeholder="New username">
+        </div>
+
+        <div class="form-group">
           <label>Profile Picture <span class="optional-tag">(Set or Change — Link or Upload)</span></label>
           <div class="avatar-picker">
             <img src="withoutprofile.png" alt="New avatar preview" class="avatar-preview" id="editAvatarPreview">
             <div class="avatar-controls">
               <input type="url" id="editAvatarUrl" placeholder="Paste image link (https://...)">
               <input type="file" id="editAvatarFile" accept="image/*" style="font-size: 11px; color: #cbd5e1;">
-              <button type="button" class="btn-submit" id="saveAvatarBtn" style="margin-top: 4px; padding: 8px; font-size: 12px;">Save Picture</button>
             </div>
           </div>
         </div>
+
+        <button type="button" class="btn-submit" id="saveProfileBtn" style="margin-top: 6px; padding: 10px; font-size: 13px;">Save Profile Changes</button>
 
         <div class="preferences">
           <h2>Saved Preferences</h2>
@@ -472,6 +478,8 @@
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
     import {
       getAuth,
+      setPersistence,
+      browserLocalPersistence,
       createUserWithEmailAndPassword,
       signInWithEmailAndPassword,
       signOut,
@@ -503,13 +511,14 @@
     const app = initializeApp(firebaseConfig);
     getAnalytics(app);
     const auth = getAuth(app);
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
     const db = getFirestore(app);
 
     let mode = "register";
     let currentUser = null;
     let formAvatarData = "";
     let editAvatarData = "";
-    let justRegistered = false;
+    let justAuthed = false;
 
     const modeTabs = document.getElementById("modeTabs");
     const tabRegister = document.getElementById("tabRegister");
@@ -525,6 +534,7 @@
     const profileView = document.getElementById("profileView");
     const profileAvatar = document.getElementById("profileAvatar");
     const editAvatarPreview = document.getElementById("editAvatarPreview");
+    const editUsernameInput = document.getElementById("editUsernameInput");
     const profileUsername = document.getElementById("profileUsername");
     const profileEmail = document.getElementById("profileEmail");
     const profileUid = document.getElementById("profileUid");
@@ -620,19 +630,23 @@
     tabLogin.addEventListener("click", () => setMode("login"));
 
     async function checkActiveBan(uid) {
-      const banSnap = await getDoc(doc(db, "bans", uid));
-      if (!banSnap.exists()) return null;
-      const data = banSnap.data();
-      const expiresAt = data.expiresAt || 0;
-      if (Date.now() < expiresAt) {
-        return data;
+      try {
+        const banSnap = await getDoc(doc(db, "bans", uid));
+        if (!banSnap.exists()) return null;
+        const data = banSnap.data();
+        const expiresAt = data.expiresAt || 0;
+        if (Date.now() < expiresAt) {
+          return data;
+        }
+        return null;
+      } catch {
+        return null;
       }
-      return null;
     }
 
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
-      if (!justRegistered) {
+      if (!justAuthed) {
         clearMessage();
       }
 
@@ -669,16 +683,22 @@
       banView.style.display = "none";
       guestBackLink.style.display = "none";
       profileView.style.display = "block";
-      headerSubtitle.textContent = justRegistered ? "Welcome! Your account is ready" : "You are signed in";
-      justRegistered = false;
+      headerSubtitle.textContent = justAuthed ? "You are in — customize your profile" : "You are signed in";
+      justAuthed = false;
 
-      profileUsername.textContent = user.displayName || "Player";
+      let userData = {};
+      try {
+        const userDoc = await getDoc(doc(db, "users", user.uid));
+        if (userDoc.exists()) userData = userDoc.data();
+      } catch {}
+
+      const localSaved = JSON.parse(localStorage.getItem("kogamaArchiveProfile") || "null");
+      const currentName = userData.username || user.displayName || (localSaved && localSaved.uid === user.uid && localSaved.username) || "Player";
+
+      profileUsername.textContent = currentName;
+      editUsernameInput.value = currentName;
       profileEmail.textContent = user.email || "-";
       profileUid.textContent = user.uid;
-
-      const userDoc = await getDoc(doc(db, "users", user.uid));
-      const userData = userDoc.exists() ? userDoc.data() : {};
-      const localSaved = JSON.parse(localStorage.getItem("kogamaArchiveProfile") || "null");
 
       const avatarSrc = userData.avatar || (localSaved && localSaved.uid === user.uid && localSaved.avatar) || "withoutprofile.png";
       profileAvatar.src = avatarSrc;
@@ -723,17 +743,19 @@
           const avatar = formAvatarData || document.getElementById("avatarUrl").value.trim() || "withoutprofile.png";
 
           showMessage("Creating account...");
-          justRegistered = true;
+          justAuthed = true;
           const cred = await createUserWithEmailAndPassword(auth, authEmail, password);
           await updateProfile(cred.user, { displayName: username });
 
-          await setDoc(doc(db, "users", cred.user.uid), {
-            username,
-            email: rawEmail || null,
-            avatar,
-            prefs,
-            updatedAt: serverTimestamp()
-          }, { merge: true });
+          try {
+            await setDoc(doc(db, "users", cred.user.uid), {
+              username,
+              email: rawEmail || null,
+              avatar,
+              prefs,
+              updatedAt: serverTimestamp()
+            }, { merge: true });
+          } catch {}
 
           localStorage.setItem(
             "kogamaArchiveProfile",
@@ -743,50 +765,50 @@
           form.reset();
           formAvatarData = "";
           document.getElementById("formAvatarPreview").src = "withoutprofile.png";
-
-          // Se vuoi che entri subito solo a volte (es. 50% delle volte), puoi mettere:
-          // if (Math.random() < 0.5) { await signOut(auth); showMessage("Account created! You can now log in."); }
-          showMessage(`Account created for "${username}"! Entering your profile...`);
+          showMessage(`Profile created for "${username}"! You stay logged in.`);
         } else {
           showMessage("Signing in...");
+          justAuthed = true;
           await signInWithEmailAndPassword(auth, authEmail, password);
-          showMessage("Signed in successfully!");
           form.reset();
+          showMessage("Signed in! You stay logged in.");
         }
       } catch (error) {
-        justRegistered = false;
+        justAuthed = false;
         showMessage(`Error (${error.code}): ${error.message}`, true);
       } finally {
         submitBtn.disabled = false;
       }
     });
 
-    document.getElementById("saveAvatarBtn").addEventListener("click", async () => {
+    document.getElementById("saveProfileBtn").addEventListener("click", async () => {
       if (!currentUser) return;
-      const newAvatar = editAvatarData || document.getElementById("editAvatarUrl").value.trim();
-      if (!newAvatar) {
-        showMessage("Enter an image link or choose a file first.", true);
-        return;
-      }
+      const newName = editUsernameInput.value.trim() || currentUser.displayName || "Player";
+      const newAvatar = editAvatarData || document.getElementById("editAvatarUrl").value.trim() || profileAvatar.src;
+
       try {
-        await setDoc(doc(db, "users", currentUser.uid), {
-          username: currentUser.displayName || "Player",
-          avatar: newAvatar,
-          updatedAt: serverTimestamp()
-        }, { merge: true });
+        await updateProfile(currentUser, { displayName: newName });
+        try {
+          await setDoc(doc(db, "users", currentUser.uid), {
+            username: newName,
+            avatar: newAvatar,
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+        } catch {}
 
         const localSaved = JSON.parse(localStorage.getItem("kogamaArchiveProfile") || "null") || {};
         localStorage.setItem(
           "kogamaArchiveProfile",
-          JSON.stringify({ ...localSaved, uid: currentUser.uid, avatar: newAvatar })
+          JSON.stringify({ ...localSaved, uid: currentUser.uid, username: newName, avatar: newAvatar })
         );
 
+        profileUsername.textContent = newName;
         profileAvatar.src = newAvatar;
         editAvatarPreview.src = newAvatar;
         editAvatarData = "";
         document.getElementById("editAvatarUrl").value = "";
         document.getElementById("editAvatarFile").value = "";
-        showMessage("Profile picture updated!");
+        showMessage("Profile saved!");
       } catch (err) {
         showMessage(`Error (${err.code}): ${err.message}`, true);
       }
