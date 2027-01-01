@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KoGaMa Archive — Account</title>
-  <link rel="icon" type="image/png" href="kogamaarchive.png">
+  <link rel="icon" type="image/png" href="kogamaarchive.png" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -29,6 +29,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
       border-bottom: 2px solid #0284c7;
     }
 
@@ -52,7 +54,7 @@
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
@@ -61,7 +63,7 @@
       color: #ffffff;
       border: 1px solid #334155;
       border-radius: 2px;
-      padding: 5px 11px;
+      padding: 5px 10px;
       font-size: 11px;
       font-weight: bold;
       text-transform: uppercase;
@@ -491,7 +493,7 @@
 
   <div class="top-bar">
     <a href="index.html" class="brand-link">
-      <img src="kogamaarchive.png" alt="Logo">
+      <img src="kogamaarchive.png" alt="Logo" />
       <span>KoGaMa Archive</span>
     </a>
     <div class="top-actions" id="topActions">
@@ -499,6 +501,7 @@
       <button type="button" class="top-btn" onclick="location.href='create.html'">Create</button>
       <button type="button" class="top-btn" onclick="location.href='marketplace.html'">Marketplace</button>
       <button type="button" class="top-btn" onclick="location.href='news.html'">News</button>
+      <button type="button" class="top-btn" onclick="location.href='guides.html'">Guides</button>
       <button type="button" class="top-btn" id="topLogoutBtn" style="display:none;">Log out</button>
     </div>
   </div>
@@ -517,23 +520,23 @@
       <form id="authForm">
         <div class="form-group">
           <label for="authUsername">Username</label>
-          <input type="text" id="authUsername" placeholder="Enter your username" required>
+          <input type="text" id="authUsername" placeholder="Enter your username" required />
         </div>
         <div class="form-group">
           <label for="authEmail">Email (Optional)</label>
-          <input type="email" id="authEmail" placeholder="Optional email address">
+          <input type="email" id="authEmail" placeholder="Optional email address" />
         </div>
         <div class="form-group">
           <label for="authPassword">Password</label>
-          <input type="password" id="authPassword" placeholder="At least 6 characters" minlength="6" required>
+          <input type="password" id="authPassword" placeholder="At least 6 characters" minlength="6" required />
         </div>
         <div class="form-group" id="registerAvatarGroup">
           <label>Profile Picture</label>
           <div class="avatar-picker">
-            <img src="withoutprofile.png" alt="Preview" class="avatar-mini-preview" id="regAvatarPreview">
+            <img src="withoutprofile.png" alt="Preview" class="avatar-mini-preview" id="regAvatarPreview" />
             <div style="flex:1; display:flex; flex-direction:column; gap:6px;">
-              <input type="url" id="regAvatarUrl" placeholder="Image link (https://...)">
-              <input type="file" id="regAvatarFile" accept="image/*" style="font-size:11px;">
+              <input type="url" id="regAvatarUrl" placeholder="Image link (https://...)" />
+              <input type="file" id="regAvatarFile" accept="image/*" style="font-size:11px;" />
             </div>
           </div>
         </div>
@@ -547,7 +550,7 @@
       <div class="profile-hero">
         <div class="profile-name" id="heroUsername">Player</div>
         <div class="profile-pfp-box">
-          <img src="withoutprofile.png" alt="Profile Picture" id="heroAvatar">
+          <img src="withoutprofile.png" alt="Profile Picture" id="heroAvatar" />
         </div>
         <span class="role-pill" id="heroRole">Archive Member</span>
       </div>
@@ -566,19 +569,19 @@
       <div class="left-section">
         <h3>Preferences</h3>
         <label class="checkbox-item">
-          <input type="checkbox" id="prefNotifications">
+          <input type="checkbox" id="prefNotifications" />
           <span>Receive notifications</span>
         </label>
         <label class="checkbox-item">
-          <input type="checkbox" id="prefCommunity">
+          <input type="checkbox" id="prefCommunity" />
           <span>Community updates</span>
         </label>
         <label class="checkbox-item">
-          <input type="checkbox" id="prefNostalgic">
+          <input type="checkbox" id="prefNostalgic" />
           <span>Nostalgic content</span>
         </label>
         <label class="checkbox-item">
-          <input type="checkbox" id="prefNews">
+          <input type="checkbox" id="prefNews" />
           <span>News updates</span>
         </label>
         <button type="button" class="btn-blue" id="savePrefsBtn" style="width:100%; margin-top:6px;">Save Preferences</button>
@@ -615,15 +618,15 @@
           <div class="form-grid-2">
             <div class="form-group">
               <label for="editUsername">Username</label>
-              <input type="text" id="editUsername" placeholder="New username">
+              <input type="text" id="editUsername" placeholder="New username" />
             </div>
             <div class="form-group">
               <label>Profile Picture (Link or Upload)</label>
               <div class="avatar-picker">
-                <img src="withoutprofile.png" alt="Edit avatar" class="avatar-mini-preview" id="editAvatarPreview">
+                <img src="withoutprofile.png" alt="Edit avatar" class="avatar-mini-preview" id="editAvatarPreview" />
                 <div style="flex:1; display:flex; flex-direction:column; gap:6px;">
-                  <input type="url" id="editAvatarUrl" placeholder="Image link (https://...)">
-                  <input type="file" id="editAvatarFile" accept="image/*" style="font-size:11px;">
+                  <input type="url" id="editAvatarUrl" placeholder="Image link (https://...)" />
+                  <input type="file" id="editAvatarFile" accept="image/*" style="font-size:11px;" />
                 </div>
               </div>
             </div>
@@ -631,16 +634,16 @@
 
           <button type="button" class="btn-blue" id="saveProfileDetailsBtn">Save Profile &amp; Image</button>
 
-          <hr style="margin: 16px 0; border: none; border-top: 1px solid #cbd5e1;">
+          <hr style="margin: 16px 0; border: none; border-top: 1px solid #cbd5e1;" />
 
           <div class="form-grid-2">
             <div class="form-group">
               <label for="newPasswordInput">New Password</label>
-              <input type="password" id="newPasswordInput" minlength="6" placeholder="At least 6 characters">
+              <input type="password" id="newPasswordInput" minlength="6" placeholder="At least 6 characters" />
             </div>
             <div class="form-group">
               <label for="currentPasswordConfirm">Current Password (if required)</label>
-              <input type="password" id="currentPasswordConfirm" placeholder="Required if recent login expired">
+              <input type="password" id="currentPasswordConfirm" placeholder="Required if recent login expired" />
             </div>
           </div>
 
@@ -662,7 +665,7 @@
             </div>
             <div class="form-group">
               <label for="modTargetUid">Target UID</label>
-              <input type="text" id="modTargetUid" placeholder="Paste or pick UID">
+              <input type="text" id="modTargetUid" placeholder="Paste or pick UID" />
             </div>
           </div>
 
@@ -677,13 +680,13 @@
             </div>
             <div class="form-group" id="modHoursGroup">
               <label for="modBanHours">Duration (hours)</label>
-              <input type="number" id="modBanHours" min="1" max="8760" value="24">
+              <input type="number" id="modBanHours" min="1" max="8760" value="24" />
             </div>
           </div>
 
           <div class="form-group">
             <label for="modMessageText">Reason / Notification Message</label>
-            <input type="text" id="modMessageText" placeholder="Enter reason or notification text">
+            <input type="text" id="modMessageText" placeholder="Enter reason or notification text" />
           </div>
 
           <button type="button" class="btn-red" id="modExecuteBtn">Execute Action</button>
@@ -916,7 +919,7 @@
           const card = document.createElement("div");
           card.className = "user-post-card";
           card.innerHTML = `
-            <div class="user-post-thumb">${p.coverImage ? `<img src="${escapeHtml(p.coverImage)}" alt="Post">` : "<span>No cover</span>"}</div>
+            <div class="user-post-thumb">${p.coverImage ? `<img src="${escapeHtml(p.coverImage)}" alt="Post" />` : "<span>no cover</span>"}</div>
             <div class="user-post-title">${escapeHtml(p.title || "Untitled")}</div>
           `;
           card.addEventListener("click", () => {
