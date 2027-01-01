@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KoGaMa Archive — Account</title>
+  <link rel="icon" type="image/png" href="kogamaarchive.png">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      color: #ffffff;
+      /* Sfondo blu con raggi dal centro (stile Macedonia del Nord) */
+      background-color: #0284c7;
+      background-image: repeating-conic-gradient(
+        from 0deg at 50% 50%,
+        #0ea5e9 0deg 15deg,
+        #0369a1 15deg 30deg
+      );
+    }
+
+    /* Box centrale */
+    .account-box {
+      width: 100%;
+      max-width: 440px;
+      background-color: #18202c;
+      border: 2px solid #0b0e12;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .box-header {
+      background-color: #0b0e12;
+      padding: 16px 20px;
+      text-align: center;
+      border-bottom: 3px solid #0077d6;
+    }
+
+    .box-header h1 {
+      font-size: 18px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .box-header p {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    .box-body {
+      padding: 22px 24px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .form-group .optional-tag {
+      color: #94a3b8;
+      font-weight: normal;
+      text-transform: none;
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="email"],
+    .form-group input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #334155;
+      border-radius: 2px;
+      background-color: #ffffff;
+      color: #11171f;
+      font-size: 14px;
+    }
+
+    .form-group input:focus {
+      outline: 2px solid #0077d6;
+      border-color: #0077d6;
+    }
+
+    /* Sezione preferenze */
+    .preferences {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid #263240;
+    }
+
+    .preferences h2 {
+      font-size: 12px;
+      text-transform: uppercase;
+      color: #e2e8f0;
+      margin-bottom: 10px;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #0077d6;
+      cursor: pointer;
+    }
+
+    .btn-submit {
+      width: 100%;
+      margin-top: 18px;
+      padding: 12px;
+      background-color: #0077d6;
+      color: #ffffff;
+      border: none;
+      border-radius: 2px;
+      font-size: 14px;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-submit:hover {
+      background-color: #0284c7;
+    }
+
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 14px;
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 12px;
+    }
+
+    .back-link:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      padding: 8px 10px;
+      font-size: 12px;
+      background-color: #11171f;
+      border-left: 3px solid #0077d6;
+      color: #e2e8f0;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="account-box">
+    <div class="box-header">
+      <h1>KoGaMa Archive Account</h1>
+      <p>Create or update your wiki profile</p>
+    </div>
+
+    <div class="box-body">
+      <form id="accountForm">
+        <div class="form-group">
+          <label for="username">Username (KoGaMa / ReGaMa / OpenKogama / Nickname)</label>
+          <input type="text" id="username" name="username" placeholder="Enter your username" required>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email <span class="optional-tag">(Optional)</span></label>
+          <input type="email" id="email" name="email" placeholder="Optional email address">
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="Enter your password" required>
+        </div>
+
+        <div class="preferences">
+          <h2>Preferences</h2>
+
+          <label class="checkbox-item">
+            <input type="checkbox" id="prefNotifications" name="prefNotifications">
+            <span>Receive notifications?</span>
+          </label>
+
+          <label class="checkbox-item">
+            <input type="checkbox" id="prefCommunity" name="prefCommunity">
+            <span>Follow community updates?</span>
+          </label>
+
+          <label class="checkbox-item">
+            <input type="checkbox" id="prefNostalgic" name="prefNostalgic">
+            <span>Receive nostalgic content?</span>
+          </label>
+
+          <label class="checkbox-item">
+            <input type="checkbox" id="prefNews" name="prefNews">
+            <span>Receive news?</span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn-submit">Register / Save</button>
+
+        <div class="status-msg" id="statusMsg"></div>
+      </form>
+
+      <a href="index.html" class="back-link">&larr; Back to Home</a>
+    </div>
+  </main>
+
+  <!-- Firebase SDK via CDN (compatibile con GitHub Pages) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDfcQFI--FXBBTROVzaTcOYg3HUyXWJNlg",
+      authDomain: "teenagersitacardcomments.firebaseapp.com",
+      projectId: "teenagersitacardcomments",
+      storageBucket: "teenagersitacardcomments.firebasestorage.app",
+      messagingSenderId: "93806406823",
+      appId: "1:93806406823:web:74aaf1d240705293d0ff82",
+      measurementId: "G-3BWXXT2L03"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+
+    // Gestione invio form (salva solo username e preferenze in locale per sicurezza)
+    const form = document.getElementById("accountForm");
+    const statusMsg = document.getElementById("statusMsg");
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const username = document.getElementById("username").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const prefs = {
+        notifications: document.getElementById("prefNotifications").checked,
+        communityUpdates: document.getElementById("prefCommunity").checked,
+        nostalgicContent: document.getElementById("prefNostalgic").checked,
+        news: document.getElementById("prefNews").checked
+      };
+
+      // Non salviamo la password in localStorage o in chiaro
+      localStorage.setItem("kogamaArchiveProfile", JSON.stringify({ username, email, prefs }));
+
+      statusMsg.style.display = "block";
+      statusMsg.textContent = `Saved locally for "${username}". Connect Firebase Auth later to handle passwords securely.`;
+    });
+  </script>
+
+</body>
+</html>
