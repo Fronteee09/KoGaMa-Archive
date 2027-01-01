@@ -8,99 +8,32 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    :root {
-      --bg-page: #425263;
-      --bg-image: none;
-      --bg-size: cover;
-      --bg-position: center;
-      --bg-attachment: scroll;
-      --topbar-bg: #0b0e12;
-      --topbar-text: #ffffff;
-      --banner-bg: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
-      --banner-text: #ffffff;
-      --subbar-bg: #0b0e12;
-      --subbar-text: #cbd5e1;
-      --card-bg: #263240;
-      --card-border: #0b0e12;
-      --text-main: #ffffff;
-      --text-muted: #cbd5e1;
-      --accent: #0077d6;
-      --accent-hover: #0284c7;
-      --accent-text: #ffffff;
-      --tab-active-bg: #ffffff;
-      --tab-active-text: #11171f;
-    }
-
-    /* MODALITÀ 3: NERA E ARANCIONE */
-    body[data-theme-mode="3"] {
-      --bg-page: #090b0e;
-      --bg-image: none;
-      --topbar-bg: #050709;
-      --topbar-text: #ffffff;
-      --banner-bg: linear-gradient(180deg, #181c22 0%, #0f1216 100%);
-      --banner-text: #ffffff;
-      --subbar-bg: #11151b;
-      --subbar-text: #e2e8f0;
-      --card-bg: #14181f;
-      --card-border: #272e3a;
-      --text-main: #ffffff;
-      --text-muted: #cbd5e1;
-      --accent: #f97316;
-      --accent-hover: #ea580c;
-      --accent-text: #0b0e12;
-      --tab-active-bg: #f97316;
-      --tab-active-text: #0b0e12;
-    }
-
-    /* MODALITÀ 2: STILE KOGAMA CLASSICO (senza barra in alto) */
-    body[data-theme-mode="2"] {
-      --bg-page: #38bdf8;
-      --bg-image: url("kogama-bg-2012.jpg");
-      --bg-size: cover;
-      --bg-position: center top;
-      --bg-attachment: fixed;
-      --topbar-bg: #0c0e12;
-      --topbar-text: #ffffff;
-      --banner-bg: linear-gradient(180deg, #1b1f26 0%, #111419 100%);
-      --banner-text: #ffffff;
-      --subbar-bg: #191d24;
-      --subbar-text: #cbd5e1;
-      --card-bg: #20252e;
-      --card-border: #0c0e12;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent: #0284c7;
-      --accent-hover: #0369a1;
-      --accent-text: #ffffff;
-      --tab-active-bg: #2b313d;
-      --tab-active-text: #ffffff;
-    }
-
-    body[data-theme-mode="2"] .account-bar {
-      display: none;
-    }
-
     body {
       font-family: Arial, Helvetica, sans-serif;
-      background-color: var(--bg-page);
-      background-image: var(--bg-image);
-      background-size: var(--bg-size);
-      background-position: var(--bg-position);
-      background-attachment: var(--bg-attachment);
-      color: var(--text-main);
+      background: linear-gradient(180deg, #4b5c6e 0%, #3d4c5c 55%, #33404e 100%);
+      color: #ffffff;
       min-height: 100vh;
     }
 
     .account-bar {
-      background-color: var(--topbar-bg);
-      color: var(--topbar-text);
-      min-height: 44px;
-      padding: 6px 24px;
+      background-color: #0b0e12;
+      height: 44px;
+      padding: 0 24px;
       display: flex;
       justify-content: flex-end;
       align-items: center;
-      gap: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      gap: 14px;
+    }
+
+    .mail-pill {
+      background-color: #dc2626;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 2px;
+      text-decoration: none;
     }
 
     .account-link {
@@ -108,7 +41,7 @@
       align-items: center;
       gap: 8px;
       text-decoration: none;
-      color: var(--topbar-text);
+      color: #ffffff;
       font-size: 13px;
       font-weight: bold;
     }
@@ -132,93 +65,28 @@
       border-radius: 2px;
     }
 
-    .settings-btn {
-      background-color: var(--accent);
-      color: var(--accent-text);
+    .icon-btn {
+      background: transparent;
       border: none;
-      border-radius: 2px;
-      padding: 7px 12px;
-      font-size: 12px;
-      font-weight: bold;
-      text-transform: uppercase;
+      color: #e2e8f0;
+      font-size: 15px;
       cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 2px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .settings-btn:hover {
-      background-color: var(--accent-hover);
-    }
-
-    .site-shell {
-      width: 100%;
-    }
-
-    body[data-theme-mode="2"] .site-shell {
-      max-width: 1080px;
-      margin: 0 auto;
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
-      border-left: 2px solid #0c0e12;
-      border-right: 2px solid #0c0e12;
-      background-color: rgba(16, 19, 24, 0.94);
+    .icon-btn:hover {
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
     }
 
     .blue-banner {
-      background: var(--banner-bg);
-      color: var(--banner-text);
-      padding: 18px 24px 0 24px;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.35);
-    }
-
-    .brand-row {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding-bottom: 14px;
-    }
-
-    body[data-theme-mode="2"] .brand-row {
-      display: flex;
-    }
-
-    .classic-logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 24px;
-      font-weight: 900;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      color: #ffffff;
-      text-shadow: 0 2px 0 #000000;
-    }
-
-    .classic-logo img {
-      height: 38px;
-      width: auto;
-      object-fit: contain;
-    }
-
-    .classic-quick-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .classic-quick-btn {
-      background-color: #262c36;
-      color: #ffffff;
-      border: 1px solid #3f4856;
-      border-radius: 2px;
-      padding: 7px 14px;
-      font-size: 12px;
-      font-weight: bold;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-
-    .classic-quick-btn:hover {
-      background-color: #323a47;
+      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+      padding: 28px 24px 0 24px;
     }
 
     .nav-tabs {
@@ -230,10 +98,10 @@
 
     .nav-tabs button {
       background-color: transparent;
-      color: var(--banner-text);
+      color: #ffffff;
       border: none;
-      padding: 13px 22px;
-      font-size: 13px;
+      padding: 14px 24px;
+      font-size: 14px;
       font-weight: bold;
       text-transform: uppercase;
       cursor: pointer;
@@ -241,36 +109,54 @@
     }
 
     .nav-tabs button:hover {
-      background-color: rgba(255, 255, 255, 0.12);
+      background-color: rgba(255, 255, 255, 0.15);
     }
 
     .nav-tabs button.active {
-      background-color: var(--tab-active-bg);
-      color: var(--tab-active-text);
+      background-color: #ffffff;
+      color: #11171f;
     }
 
     .sub-bar {
-      background-color: var(--subbar-bg);
-      color: var(--subbar-text);
-      padding: 10px 24px;
+      background-color: #0b0e12;
+      padding: 0 24px;
+      min-height: 52px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
       flex-wrap: wrap;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .sub-bar-left {
+    .filter-group {
+      display: flex;
+      align-items: stretch;
+      height: 52px;
+    }
+
+    .filter-btn {
+      background: transparent;
+      color: #cbd5e1;
+      border: none;
+      padding: 0 18px;
       font-size: 12px;
       font-weight: bold;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      cursor: pointer;
     }
 
-    .search-input {
+    .filter-btn:hover {
+      color: #ffffff;
+    }
+
+    .filter-btn.active {
+      background-color: #0284c7;
+      color: #ffffff;
+    }
+
+    .search-box input {
       padding: 8px 12px;
-      border: 1px solid #334155;
+      border: 1px solid #1e293b;
       border-radius: 2px;
       background-color: #ffffff;
       color: #11171f;
@@ -278,146 +164,70 @@
       width: 240px;
     }
 
-    .main-container {
+    .container {
       max-width: 1120px;
-      margin: 24px auto;
-      padding: 0 20px 32px 20px;
-    }
-
-    .content-layout {
-      display: block;
-    }
-
-    body[data-theme-mode="2"] .content-layout {
-      display: grid;
-      grid-template-columns: 1fr 240px;
-      gap: 18px;
-      align-items: start;
-    }
-
-    .center-posts-box {
-      background-color: var(--card-bg);
-      border: 2px solid var(--card-border);
-      border-radius: 2px;
-      padding: 18px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
-    }
-
-    .box-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 12px;
-      margin-bottom: 16px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-    }
-
-    .box-header h1 {
-      font-size: 17px;
-      text-transform: uppercase;
+      margin: 26px auto;
+      padding: 0 20px 36px 20px;
     }
 
     .posts-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
     }
 
     .post-card {
-      background-color: rgba(0, 0, 0, 0.22);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background-color: rgba(34, 44, 56, 0.92);
+      border: 2px solid rgba(11, 14, 18, 0.85);
       border-radius: 2px;
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
       cursor: pointer;
-      transition: border-color 0.15s, transform 0.15s;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      transition: transform 0.14s ease, border-color 0.14s ease;
     }
 
     .post-card:hover {
-      border-color: var(--accent);
       transform: translateY(-2px);
+      border-color: #0ea5e9;
     }
 
     .post-cover {
       width: 100%;
-      height: 135px;
+      height: 150px;
       object-fit: cover;
-      background-color: #0f172a;
       display: block;
+      background-color: #161d26;
     }
 
     .no-cover-box {
       width: 100%;
-      height: 135px;
-      background-color: #161c24;
+      height: 150px;
+      background: linear-gradient(180deg, #1b2430 0%, #141b24 100%);
       color: #94a3b8;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: bold;
-      text-transform: lowercase;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .post-body-wrap {
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex: 1;
+      letter-spacing: 0.3px;
     }
 
     .post-title {
-      font-size: 15px;
+      padding: 10px 12px;
+      font-size: 14px;
       font-weight: bold;
-      color: var(--text-main);
-    }
-
-    .post-excerpt {
-      font-size: 13px;
-      line-height: 1.45;
-      color: var(--text-muted);
-      white-space: pre-wrap;
-      word-break: break-word;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
+      color: #ffffff;
+      white-space: nowrap;
       overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .post-meta {
-      margin-top: auto;
-      padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 11px;
-      color: var(--text-muted);
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    /* Colonna laterale destra: nascosta in Mode 1 e 3, presente ma vuota in Mode 2 */
-    .right-sidebar {
-      display: none;
-    }
-
-    body[data-theme-mode="2"] .right-sidebar {
-      display: block;
-      min-height: 360px;
-      background-color: rgba(15, 18, 23, 0.72);
-      border: 2px solid #0c0e12;
-      border-radius: 2px;
-      padding: 14px;
-    }
-
-    /* Modali generiche */
+    /* Modale post e commenti */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background-color: rgba(0, 0, 0, 0.75);
+      background-color: rgba(0, 0, 0, 0.72);
       z-index: 999;
       justify-content: center;
       align-items: center;
@@ -430,39 +240,34 @@
 
     .modal-card {
       width: 100%;
-      max-width: 480px;
+      max-width: 680px;
       max-height: 88vh;
       overflow-y: auto;
-      background-color: #161b22;
+      background-color: #1e293b;
       color: #ffffff;
-      border: 2px solid #30363d;
+      border: 2px solid #0b0e12;
       border-radius: 2px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
-    }
-
-    .modal-card.wide {
-      max-width: 680px;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65);
     }
 
     .modal-head {
       background-color: #0b0e12;
-      padding: 14px 18px;
+      padding: 13px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      border-bottom: 1px solid #262c36;
       position: sticky;
       top: 0;
       z-index: 2;
     }
 
     .modal-head h2 {
-      font-size: 15px;
+      font-size: 16px;
       text-transform: uppercase;
     }
 
-    .close-modal-btn {
+    .close-btn {
       background: transparent;
       border: none;
       color: #cbd5e1;
@@ -478,45 +283,55 @@
       gap: 12px;
     }
 
-    .mode-option {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 12px;
-      background-color: #1f2630;
-      border: 2px solid #30363d;
+    .detail-cover {
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
       border-radius: 2px;
-      cursor: pointer;
     }
 
-    .mode-option.selected {
-      border-color: var(--accent);
-      background-color: #252e3b;
-    }
-
-    .mode-option strong {
-      display: block;
+    .detail-no-cover {
+      width: 100%;
+      height: 150px;
+      background-color: #0f172a;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font-size: 13px;
-      margin-bottom: 3px;
+      font-weight: bold;
     }
 
-    .mode-option span {
-      display: block;
+    .detail-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
       font-size: 12px;
       color: #cbd5e1;
-      line-height: 1.35;
     }
 
-    .modal-foot {
-      padding: 12px 18px;
-      background-color: #0b0e12;
+    .detail-body {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #f1f5f9;
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #334155;
+    }
+
+    .action-row {
       display: flex;
-      justify-content: flex-end;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .btn-secondary {
-      background-color: #334155;
+    .btn-blue {
+      background-color: #0284c7;
       color: #ffffff;
       border: none;
       border-radius: 2px;
@@ -527,69 +342,26 @@
       cursor: pointer;
     }
 
-    .btn-primary {
-      background-color: var(--accent);
-      color: var(--accent-text);
+    .btn-blue:hover { background-color: #0369a1; }
+
+    .btn-red {
+      background-color: #dc2626;
+      color: #ffffff;
       border: none;
       border-radius: 2px;
-      padding: 8px 16px;
+      padding: 8px 14px;
       font-size: 12px;
       font-weight: bold;
       text-transform: uppercase;
       cursor: pointer;
     }
 
-    .btn-primary:hover {
-      background-color: var(--accent-hover);
-    }
-
-    .detail-cover {
-      width: 100%;
-      max-height: 280px;
-      object-fit: cover;
-      border-radius: 2px;
-      background-color: #0f172a;
-    }
-
-    .detail-no-cover {
-      width: 100%;
-      height: 140px;
-      background-color: #0f172a;
-      color: #94a3b8;
-      border: 1px solid #30363d;
-      border-radius: 2px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: bold;
-    }
-
-    .detail-meta {
-      font-size: 12px;
-      color: #94a3b8;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .detail-body {
-      font-size: 14px;
-      line-height: 1.6;
-      color: #e2e8f0;
-      white-space: pre-wrap;
-      word-break: break-word;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #262c36;
-    }
+    .btn-red:hover { background-color: #b91c1c; }
 
     .comments-section h3 {
       font-size: 13px;
       text-transform: uppercase;
       margin-bottom: 10px;
-      color: #f8fafc;
     }
 
     .comment-form {
@@ -615,8 +387,8 @@
     }
 
     .comment-item {
-      background-color: #1f2630;
-      border: 1px solid #30363d;
+      background-color: #0f172a;
+      border: 1px solid #334155;
       border-radius: 2px;
       padding: 9px 11px;
       font-size: 13px;
@@ -627,15 +399,18 @@
       justify-content: space-between;
       font-size: 11px;
       color: #94a3b8;
-      margin-bottom: 4px;
       font-weight: bold;
+      margin-bottom: 4px;
     }
 
-    @media (max-width: 820px) {
-      body[data-theme-mode="2"] .content-layout {
-        grid-template-columns: 1fr;
+    @media (max-width: 640px) {
+      .filter-group {
+        height: auto;
       }
-      .search-input {
+      .filter-btn {
+        padding: 12px 14px;
+      }
+      .search-box input {
         width: 100%;
       }
     }
@@ -644,110 +419,50 @@
 <body>
 
   <div class="account-bar">
-    <button type="button" class="settings-btn" id="openSettingsBtn">Settings</button>
+    <a href="account.html" class="mail-pill" id="mailBadge">MAIL (0)</a>
     <a href="account.html" class="account-link" title="Go to profile">
       <span class="mod-badge" id="modBadge">MOD</span>
       <span id="navUsername">Account</span>
       <img src="withoutprofile.png" alt="Profile" class="pfp" id="navPfp" />
     </a>
+    <a href="account.html" class="icon-btn" title="Notifications">&#128276;</a>
+    <a href="account.html" class="icon-btn" title="Account settings">&#9881;</a>
   </div>
 
-  <div class="site-shell">
-    <header class="blue-banner">
-      <div class="brand-row">
-        <div class="classic-logo">
-          <img src="kogamaarchive.png" alt="KoGaMa Archive" />
-          <span>KoGaMa Archive</span>
-        </div>
-        <div class="classic-quick-actions">
-          <button type="button" class="classic-quick-btn" id="classicSettingsBtn">Settings</button>
-          <button type="button" class="classic-quick-btn" onclick="location.href='create.html'">Create Page</button>
-          <button type="button" class="classic-quick-btn" onclick="location.href='account.html'">Profile</button>
-        </div>
-      </div>
+  <header class="blue-banner">
+    <nav>
+      <ul class="nav-tabs">
+        <li><button type="button" class="active" id="tabPages">PAGES</button></li>
+        <li><button type="button" id="tabCreate">CREATE</button></li>
+        <li><button type="button" id="tabMarketplace">MARKETPLACE</button></li>
+        <li><button type="button" id="tabNews">NEWS</button></li>
+      </ul>
+    </nav>
+  </header>
 
-      <nav>
-        <ul class="nav-tabs">
-          <li><button type="button" class="active" id="tabPages">PAGES</button></li>
-          <li><button type="button" id="tabCreate">CREATE</button></li>
-          <li><button type="button" id="tabMarketplace">MARKETPLACE</button></li>
-          <li><button type="button" id="tabNews">NEWS</button></li>
-        </ul>
-      </nav>
-    </header>
-
-    <div class="sub-bar">
-      <span class="sub-bar-left" id="modeLabel">Archive Pages</span>
-      <input type="text" class="search-input" id="searchInput" placeholder="Search pages..." />
+  <div class="sub-bar">
+    <div class="filter-group">
+      <button type="button" class="filter-btn active" data-filter="all">ALL PAGES</button>
+      <button type="button" class="filter-btn" data-filter="deleted" id="deletedFilterBtn" style="display:none;">DELETED (MOD)</button>
     </div>
-
-    <main class="main-container">
-      <div class="content-layout">
-        <section class="center-posts-box">
-          <div class="box-header">
-            <h1>Archive Pages</h1>
-            <span id="postsCounter" style="font-size:12px; color:var(--text-muted);">0 posts</span>
-          </div>
-          <div class="posts-grid" id="postsGrid">
-            <div style="font-size:13px; color:var(--text-muted);">Loading pages...</div>
-          </div>
-        </section>
-
-        <!-- Lato in Modalità 2: intenzionalmente vuoto al momento -->
-        <aside class="right-sidebar" id="rightSidebar" aria-label="Sidebar"></aside>
-      </div>
-    </main>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search pages..." />
+    </div>
   </div>
 
-  <!-- Modale Dettaglio Post & Commenti -->
+  <main class="container">
+    <section class="posts-grid" id="postsGrid">
+      <div style="font-size:13px; color:#cbd5e1;">Loading pages...</div>
+    </section>
+  </main>
+
   <div class="modal-backdrop" id="postModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
-    <div class="modal-card wide">
-      <div class="modal-head">
-        <h2 id="detailTitle">Page</h2>
-        <button type="button" class="close-modal-btn" id="closePostModalBtn" aria-label="Close">&times;</button>
-      </div>
-      <div class="modal-body" id="postModalBody"></div>
-    </div>
-  </div>
-
-  <!-- Modale Impostazioni -->
-  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="modal-card">
       <div class="modal-head">
-        <h2 id="settingsTitle">Settings — Appearance Mode</h2>
-        <button type="button" class="close-modal-btn" id="closeSettingsBtn" aria-label="Close">&times;</button>
+        <h2 id="detailTitle">Page</h2>
+        <button type="button" class="close-btn" id="closePostModalBtn" aria-label="Close">&times;</button>
       </div>
-
-      <div class="modal-body">
-        <label class="mode-option" data-mode-choice="1">
-          <input type="radio" name="themeModeRadio" value="1" />
-          <div>
-            <strong>Mode 1 — Default</strong>
-            <span>Current archive layout and colors.</span>
-          </div>
-        </label>
-
-        <label class="mode-option" data-mode-choice="2">
-          <input type="radio" name="themeModeRadio" value="2" />
-          <div>
-            <strong>Mode 2 — Classic 2012</strong>
-            <span>Classic layout without top bar, with posts in the center box and an empty right column for now.</span>
-          </div>
-        </label>
-
-        <label class="mode-option" data-mode-choice="3">
-          <input type="radio" name="themeModeRadio" value="3" />
-          <div>
-            <strong>Mode 3 — Black &amp; Orange</strong>
-            <span>Same layout as Mode 1 with black surfaces and orange buttons.</span>
-          </div>
-        </label>
-      </div>
-
-      <div class="modal-foot">
-        <button type="button" class="btn-secondary" id="cancelSettingsBtn">Cancel</button>
-        <button type="button" class="btn-primary" id="saveSettingsBtn">Save Mode</button>
-      </div>
+      <div class="modal-body" id="postModalBody"></div>
     </div>
   </div>
 
@@ -759,9 +474,11 @@
       collection,
       query,
       orderBy,
+      where,
       getDocs,
       getDoc,
       doc,
+      updateDoc,
       addDoc,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
@@ -777,85 +494,27 @@
     };
 
     const MOD_UID = "jVKd4Kdc7iS0ZUMCN1WVxCEQknE2";
-    const THEME_STORAGE_KEY = "kogamaArchiveThemeMode";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
     let currentUser = null;
+    let isMod = false;
     let allPages = [];
+    let activeFilter = "all";
     let activePost = null;
 
-    function getSavedThemeMode() {
-      const saved = localStorage.getItem(THEME_STORAGE_KEY);
-      return (saved === "1" || saved === "2" || saved === "3") ? saved : "1";
-    }
-
-    function applyThemeMode(mode) {
-      const valid = (mode === "1" || mode === "2" || mode === "3") ? mode : "1";
-      document.body.dataset.themeMode = valid;
-      localStorage.setItem(THEME_STORAGE_KEY, valid);
-
-      const modeLabel = document.getElementById("modeLabel");
-      if (valid === "2") {
-        modeLabel.textContent = "Archive Pages — Classic 2012";
-      } else if (valid === "3") {
-        modeLabel.textContent = "Archive Pages — Black & Orange";
-      } else {
-        modeLabel.textContent = "Archive Pages";
-      }
-    }
-
-    let pendingMode = getSavedThemeMode();
-    applyThemeMode(pendingMode);
-
-    const settingsModal = document.getElementById("settingsModal");
-    const openSettingsBtn = document.getElementById("openSettingsBtn");
-    const classicSettingsBtn = document.getElementById("classicSettingsBtn");
-    const closeSettingsBtn = document.getElementById("closeSettingsBtn");
-    const cancelSettingsBtn = document.getElementById("cancelSettingsBtn");
-    const saveSettingsBtn = document.getElementById("saveSettingsBtn");
-
-    function syncModalSelection(mode) {
-      pendingMode = mode;
-      document.querySelectorAll(".mode-option").forEach((opt) => {
-        const val = opt.dataset.modeChoice;
-        const radio = opt.querySelector('input[type="radio"]');
-        const isSelected = val === mode;
-        opt.classList.toggle("selected", isSelected);
-        if (radio) radio.checked = isSelected;
-      });
-    }
-
-    function openSettings() {
-      syncModalSelection(getSavedThemeMode());
-      settingsModal.classList.add("open");
-    }
-
-    openSettingsBtn.addEventListener("click", openSettings);
-    classicSettingsBtn.addEventListener("click", openSettings);
-
-    function closeSettings() {
-      settingsModal.classList.remove("open");
-    }
-
-    closeSettingsBtn.addEventListener("click", closeSettings);
-    cancelSettingsBtn.addEventListener("click", closeSettings);
-    settingsModal.addEventListener("click", (e) => {
-      if (e.target === settingsModal) closeSettings();
-    });
-
-    document.querySelectorAll(".mode-option").forEach((opt) => {
-      opt.addEventListener("click", () => {
-        syncModalSelection(opt.dataset.modeChoice);
-      });
-    });
-
-    saveSettingsBtn.addEventListener("click", () => {
-      applyThemeMode(pendingMode);
-      closeSettings();
-    });
+    const navUsername = document.getElementById("navUsername");
+    const navPfp = document.getElementById("navPfp");
+    const modBadge = document.getElementById("modBadge");
+    const mailBadge = document.getElementById("mailBadge");
+    const deletedFilterBtn = document.getElementById("deletedFilterBtn");
+    const postsGrid = document.getElementById("postsGrid");
+    const searchInput = document.getElementById("searchInput");
+    const postModal = document.getElementById("postModal");
+    const postModalBody = document.getElementById("postModalBody");
+    const detailTitle = document.getElementById("detailTitle");
 
     document.getElementById("tabPages").addEventListener("click", () => {
       window.location.href = "index.html";
@@ -870,15 +529,14 @@
       window.location.href = "news.html";
     });
 
-    const navUsername = document.getElementById("navUsername");
-    const navPfp = document.getElementById("navPfp");
-    const modBadge = document.getElementById("modBadge");
-    const postsGrid = document.getElementById("postsGrid");
-    const postsCounter = document.getElementById("postsCounter");
-    const searchInput = document.getElementById("searchInput");
-    const postModal = document.getElementById("postModal");
-    const postModalBody = document.getElementById("postModalBody");
-    const detailTitle = document.getElementById("detailTitle");
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderPages();
+      });
+    });
 
     document.getElementById("closePostModalBtn").addEventListener("click", () => {
       postModal.classList.remove("open");
@@ -892,10 +550,31 @@
       }
     });
 
+    async function updateMailCount(uid) {
+      if (!uid) {
+        mailBadge.textContent = "MAIL (0)";
+        return;
+      }
+      try {
+        const q = query(collection(db, "notifications"), where("targetUid", "==", uid));
+        const snap = await getDocs(q);
+        mailBadge.textContent = `MAIL (${snap.size})`;
+      } catch {
+        mailBadge.textContent = "MAIL (0)";
+      }
+    }
+
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
-      const isMod = !!(user && user.uid === MOD_UID);
+      isMod = !!(user && user.uid === MOD_UID);
       modBadge.style.display = isMod ? "inline-block" : "none";
+      deletedFilterBtn.style.display = isMod ? "inline-block" : "none";
+      if (!isMod && activeFilter === "deleted") {
+        activeFilter = "all";
+        document.querySelectorAll(".filter-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.filter === "all");
+        });
+      }
 
       if (user) {
         let avatarUrl = "withoutprofile.png";
@@ -909,11 +588,14 @@
         }
         navPfp.src = avatarUrl;
         navUsername.textContent = user.displayName || "Account";
+        await updateMailCount(user.uid);
       } else {
         navPfp.src = "withoutprofile.png";
         navUsername.textContent = "Account";
+        mailBadge.textContent = "MAIL (0)";
       }
 
+      renderPages();
       if (activePost) {
         await openPostModal(activePost);
       }
@@ -923,9 +605,7 @@
       try {
         const q = query(collection(db, "pages"), orderBy("createdAt", "desc"));
         const snap = await getDocs(q);
-        allPages = snap.docs
-          .map((d) => ({ id: d.id, ...d.data() }))
-          .filter((p) => !p.deleted);
+        allPages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         renderPages();
 
         const params = new URLSearchParams(window.location.search);
@@ -941,27 +621,25 @@
 
     function renderCoverBlock(coverImage, altText, isDetail = false) {
       if (coverImage && String(coverImage).trim()) {
-        if (isDetail) {
-          return `<img src="${escapeHtml(coverImage)}" alt="${escapeHtml(altText)}" class="detail-cover" />`;
-        }
-        return `<img src="${escapeHtml(coverImage)}" alt="${escapeHtml(altText)}" class="post-cover" />`;
+        return `<img src="${escapeHtml(coverImage)}" alt="${escapeHtml(altText)}" class="${isDetail ? "detail-cover" : "post-cover"}" />`;
       }
-      return isDetail
-        ? `<div class="detail-no-cover">no cover</div>`
-        : `<div class="no-cover-box">no cover</div>`;
+      return `<div class="${isDetail ? "detail-no-cover" : "no-cover-box"}">no cover</div>`;
     }
 
     function renderPages() {
       const term = searchInput.value.trim().toLowerCase();
       const filtered = allPages.filter((p) => {
+        if (activeFilter === "deleted") {
+          if (!isMod || !p.deleted) return false;
+        } else {
+          if (p.deleted) return false;
+        }
         if (!term) return true;
         return `${p.title || ""} ${p.body || ""} ${p.authorName || ""}`.toLowerCase().includes(term);
       });
 
-      postsCounter.textContent = `${filtered.length} ${filtered.length === 1 ? "post" : "posts"}`;
-
       if (filtered.length === 0) {
-        postsGrid.innerHTML = `<div style="font-size:13px; color:var(--text-muted);">No archive pages found.</div>`;
+        postsGrid.innerHTML = `<div style="font-size:13px; color:#e2e8f0;">No archive pages found.</div>`;
         return;
       }
 
@@ -971,14 +649,7 @@
         card.className = "post-card";
         card.innerHTML = `
           ${renderCoverBlock(p.coverImage, p.title || "Page", false)}
-          <div class="post-body-wrap">
-            <h2 class="post-title">${escapeHtml(p.title || "Untitled")}</h2>
-            <p class="post-excerpt">${escapeHtml(p.body || "")}</p>
-            <div class="post-meta">
-              <span>By ${escapeHtml(p.authorName || "Player")}</span>
-              <span>${formatTime(p.createdAt)}</span>
-            </div>
-          </div>
+          <div class="post-title">${escapeHtml(p.title || "Untitled")}</div>
         `;
         card.addEventListener("click", () => openPostModal(p));
         postsGrid.appendChild(card);
@@ -1017,6 +688,10 @@
       detailTitle.textContent = post.title || "Untitled";
       postModal.classList.add("open");
 
+      const likesArr = Array.isArray(post.likes) ? post.likes : [];
+      const hasLiked = !!(currentUser && likesArr.includes(currentUser.uid));
+      const canModerate = !!(isMod || (currentUser && post.authorUid === currentUser.uid));
+
       postModalBody.innerHTML = `
         ${renderCoverBlock(post.coverImage, post.title || "Page", true)}
         <div class="detail-meta">
@@ -1024,6 +699,14 @@
           <span>${formatTime(post.createdAt)}</span>
         </div>
         <div class="detail-body">${escapeHtml(post.body || "")}</div>
+        <div class="action-row">
+          <button type="button" class="btn-blue" id="likePostBtn">${hasLiked ? "Unlike" : "Like"} (${likesArr.length})</button>
+          ${
+            canModerate
+              ? `<button type="button" class="btn-red" id="toggleDeletePostBtn">${post.deleted ? "Restore Page" : "Delete Page"}</button>`
+              : ""
+          }
+        </div>
         <div class="comments-section">
           <h3>Comments</h3>
           ${
@@ -1031,7 +714,7 @@
               ? `
                 <form class="comment-form" id="commentForm">
                   <input type="text" id="commentInput" placeholder="Write a comment..." required />
-                  <button type="submit" class="btn-primary">Post</button>
+                  <button type="submit" class="btn-blue">Post</button>
                 </form>
               `
               : `<div style="font-size:12px; color:#94a3b8; margin-bottom:10px;">Sign in on Account to post a comment.</div>`
@@ -1042,6 +725,42 @@
         </div>
       `;
 
+      const likeBtn = document.getElementById("likePostBtn");
+      if (likeBtn) {
+        likeBtn.addEventListener("click", async () => {
+          if (!currentUser) {
+            alert("Sign in on Account to like pages.");
+            return;
+          }
+          const nextLikes = hasLiked
+            ? likesArr.filter((uid) => uid !== currentUser.uid)
+            : [...likesArr, currentUser.uid];
+          try {
+            await updateDoc(doc(db, "pages", post.id), { likes: nextLikes });
+            post.likes = nextLikes;
+            await openPostModal(post);
+          } catch (err) {
+            alert(`Error updating like: ${err.message}`);
+          }
+        });
+      }
+
+      const delBtn = document.getElementById("toggleDeletePostBtn");
+      if (delBtn) {
+        delBtn.addEventListener("click", async () => {
+          const nextDeleted = !post.deleted;
+          try {
+            await updateDoc(doc(db, "pages", post.id), { deleted: nextDeleted });
+            post.deleted = nextDeleted;
+            renderPages();
+            postModal.classList.remove("open");
+            activePost = null;
+          } catch (err) {
+            alert(`Error updating page: ${err.message}`);
+          }
+        });
+      }
+
       const commentForm = document.getElementById("commentForm");
       if (commentForm) {
         commentForm.addEventListener("submit", async (e) => {
@@ -1049,9 +768,8 @@
           const input = document.getElementById("commentInput");
           const text = input.value.trim();
           if (!text || !currentUser) return;
-
-          const btn = commentForm.querySelector("button");
-          btn.disabled = true;
+          const submitBtn = commentForm.querySelector("button");
+          submitBtn.disabled = true;
           try {
             await addDoc(collection(db, "pages", post.id, "comments"), {
               text,
@@ -1064,7 +782,7 @@
           } catch (err) {
             alert(`Error posting comment: ${err.message}`);
           } finally {
-            btn.disabled = false;
+            submitBtn.disabled = false;
           }
         });
       }
