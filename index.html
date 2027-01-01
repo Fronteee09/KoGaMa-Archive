@@ -15,7 +15,6 @@
       min-height: 100vh;
     }
 
-    /* 1. Barra nera in alto */
     .account-bar {
       background-color: #0b0e12;
       height: 44px;
@@ -58,7 +57,6 @@
 
     .icon-btn:hover { color: #ffffff; }
 
-    /* Bottone MAIL solo per moderatore */
     .mail-btn {
       display: none;
       background-color: #dc2626;
@@ -84,15 +82,15 @@
       border-radius: 2px;
     }
 
-    /* Pop-up notifiche */
     .notif-popup {
       display: none;
       position: absolute;
       top: 46px;
       right: 24px;
-      width: 260px;
+      width: 280px;
       background-color: #18202c;
       border: 1px solid #334155;
+      border-radius: 2px;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
       z-index: 100;
     }
@@ -115,7 +113,6 @@
       border-bottom: 1px solid #263240;
     }
 
-    /* 2. Fascia blu */
     .blue-banner {
       background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
       padding: 28px 24px 0 24px;
@@ -125,6 +122,7 @@
       display: flex;
       gap: 6px;
       list-style: none;
+      flex-wrap: wrap;
     }
 
     .nav-tabs button {
@@ -136,13 +134,12 @@
       font-weight: bold;
       text-transform: uppercase;
       cursor: pointer;
-      border-radius: 6px 6px 0 0;
+      border-radius: 2px 2px 0 0;
     }
 
     .nav-tabs button:hover { background-color: rgba(255, 255, 255, 0.15); }
     .nav-tabs button.active { background-color: #ffffff; color: #11171f; }
 
-    /* 3. Barra filtri e ricerca */
     .sub-bar {
       background-color: #0b0e12;
       padding: 0 24px;
@@ -184,7 +181,6 @@
       width: 240px;
     }
 
-    /* 4. Griglia */
     .container {
       max-width: 1200px;
       margin: 26px auto;
@@ -200,6 +196,7 @@
     .card {
       background-color: #263240;
       border: 2px solid #334155;
+      border-radius: 2px;
       padding: 8px;
       cursor: pointer;
       position: relative;
@@ -260,7 +257,6 @@
       padding: 20px 0;
     }
 
-    /* 5. Finestra/Modale Post */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -278,6 +274,7 @@
       margin: 0 auto;
       background-color: #2c3947;
       border: 2px solid #0b0e12;
+      border-radius: 2px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
     }
 
@@ -303,6 +300,7 @@
       font-size: 12px;
       font-weight: bold;
       cursor: pointer;
+      border-radius: 2px;
     }
 
     .close-btn:hover { background: #475569; }
@@ -359,7 +357,6 @@
     .action-btn.danger:hover { background-color: #b91c1c; }
     .action-btn.secondary { background-color: #475569; }
 
-    /* Sezione Commenti e Risposte */
     .reply-banner {
       display: none;
       background-color: #18202c;
@@ -391,6 +388,7 @@
       min-height: 70px;
       padding: 10px 12px;
       border: 1px solid #334155;
+      border-radius: 2px;
       background-color: #ffffff;
       color: #11171f;
       font-size: 14px;
@@ -448,6 +446,7 @@
       padding: 10px 14px;
       font-size: 14px;
       line-height: 1.4;
+      border-radius: 2px;
     }
 
     .comment-bubble::before {
@@ -559,8 +558,9 @@
 
     <div class="notif-popup" id="notifPopup">
       <div class="notif-header">Notifications</div>
-      <div class="notif-item">No new notifications.</div>
-      <div class="notif-item">Welcome to KoGaMa Archive!</div>
+      <div id="notifDynamicList">
+        <div class="notif-item">Welcome to KoGaMa Archive!</div>
+      </div>
     </div>
   </div>
 
@@ -641,6 +641,7 @@
       getFirestore,
       collection,
       query,
+      where,
       orderBy,
       getDocs,
       getDoc,
@@ -685,6 +686,7 @@
     const mailBtn = document.getElementById("mailBtn");
     const filterAll = document.getElementById("filterAll");
     const filterDeleted = document.getElementById("filterDeleted");
+    const notifDynamicList = document.getElementById("notifDynamicList");
 
     const postModalOverlay = document.getElementById("postModalOverlay");
     const modalTitle = document.getElementById("modalTitle");
@@ -707,6 +709,12 @@
     });
     document.getElementById("tabCreate").addEventListener("click", () => {
       window.location.href = "create.html";
+    });
+    document.getElementById("tabMarketplace").addEventListener("click", () => {
+      window.location.href = "marketplace.html";
+    });
+    document.getElementById("tabNews").addEventListener("click", () => {
+      window.location.href = "news.html";
     });
     document.getElementById("closePostModal").addEventListener("click", () => {
       postModalOverlay.classList.remove("open");
@@ -749,6 +757,27 @@
 
     cancelReplyBtn.addEventListener("click", () => setReplyingTo(null));
 
+    async function loadUserNotifications(uid) {
+      if (!uid) {
+        notifDynamicList.innerHTML = `<div class="notif-item">Welcome to KoGaMa Archive!</div>`;
+        return;
+      }
+      try {
+        const q = query(collection(db, "notifications"), where("targetUid", "==", uid));
+        const snap = await getDocs(q);
+        if (snap.empty) {
+          notifDynamicList.innerHTML = `<div class="notif-item">No new notifications.</div>`;
+          return;
+        }
+        const items = snap.docs.map((d) => d.data());
+        notifDynamicList.innerHTML = items.map((n) => `
+          <div class="notif-item">${escapeHtml(n.message || "")}</div>
+        `).join("");
+      } catch {
+        notifDynamicList.innerHTML = `<div class="notif-item">Welcome to KoGaMa Archive!</div>`;
+      }
+    }
+
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       isMod = !!(user && user.uid === MOD_UID);
@@ -766,10 +795,12 @@
         currentUserAvatar = avatarUrl;
         navPfp.src = avatarUrl;
         navUsername.textContent = user.displayName || "Account";
+        await loadUserNotifications(user.uid);
       } else {
         currentUserAvatar = "withoutprofile.png";
         navPfp.src = "withoutprofile.png";
         navUsername.textContent = "Account";
+        await loadUserNotifications(null);
       }
 
       modBadge.style.display = isMod ? "inline-block" : "none";
