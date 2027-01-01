@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KoGaMa Archive — News</title>
+  <link rel="icon" type="image/png" href="kogamaarchive.png">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: #425263;
+      color: #ffffff;
+      min-height: 100vh;
+    }
+
+    /* Barra superiore */
+    .account-bar {
+      background-color: #0b0e12;
+      height: 44px;
+      padding: 0 24px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .account-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .pfp {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #facc15;
+      background-color: #334155;
+    }
+
+    .mod-badge {
+      display: none;
+      background-color: #facc15;
+      color: #11171f;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 2px 5px;
+      border-radius: 2px;
+    }
+
+    /* Fascia blu e tab */
+    .blue-banner {
+      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+      padding: 28px 24px 0 24px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      list-style: none;
+      flex-wrap: wrap;
+    }
+
+    .nav-tabs button {
+      background-color: transparent;
+      color: #ffffff;
+      border: none;
+      padding: 14px 24px;
+      font-size: 14px;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 2px 2px 0 0;
+    }
+
+    .nav-tabs button:hover { background-color: rgba(255, 255, 255, 0.15); }
+    .nav-tabs button.active { background-color: #ffffff; color: #11171f; }
+
+    /* Barra filtri e ricerca */
+    .sub-bar {
+      background-color: #0b0e12;
+      padding: 0 24px;
+      min-height: 54px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .category-switcher {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cat-btn {
+      background-color: #18202c;
+      color: #cbd5e1;
+      border: 1px solid #2b3848;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+
+    .cat-btn:hover {
+      border-color: #0ea5e9;
+      color: #ffffff;
+    }
+
+    .cat-btn.active {
+      background-color: #0077d6;
+      color: #ffffff;
+      border-color: #0077d6;
+    }
+
+    .search-box input {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 2px;
+      background-color: #ffffff;
+      color: #11171f;
+      font-size: 13px;
+      width: 250px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 26px auto;
+      padding: 0 20px;
+    }
+
+    /* Pannello pubblicazione solo moderatore */
+    .mod-composer {
+      display: none;
+      background-color: #18202c;
+      border: 2px solid #0b0e12;
+      border-left: 4px solid #facc15;
+      border-radius: 2px;
+      padding: 18px 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .mod-composer.visible { display: block; }
+
+    .mod-composer h2 {
+      font-size: 14px;
+      text-transform: uppercase;
+      color: #facc15;
+      margin-bottom: 14px;
+      letter-spacing: 0.4px;
+    }
+
+    .form-row {
+      margin-bottom: 12px;
+    }
+
+    .form-row label {
+      display: block;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .choice-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .choice-option {
+      background-color: #11171f;
+      border: 2px solid #2b3848;
+      border-radius: 2px;
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      color: #e2e8f0;
+    }
+
+    .choice-option.selected {
+      border-color: #0ea5e9;
+      background-color: #0c273d;
+      color: #ffffff;
+    }
+
+    .form-row input[type="text"],
+    .form-row input[type="url"],
+    .form-row textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #334155;
+      border-radius: 2px;
+      background-color: #ffffff;
+      color: #11171f;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .form-row textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .publish-btn {
+      background-color: #0077d6;
+      color: #ffffff;
+      border: none;
+      border-radius: 2px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .publish-btn:hover { background-color: #0284c7; }
+    .publish-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Lista news */
+    .news-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .news-card {
+      background-color: #263240;
+      border: 2px solid #334155;
+      border-radius: 2px;
+      padding: 18px 20px;
+    }
+
+    .news-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .cat-tag {
+      display: inline-block;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      border-radius: 2px;
+    }
+
+    .cat-tag.archive {
+      background-color: #0284c7;
+      color: #ffffff;
+    }
+
+    .cat-tag.kogama {
+      background-color: #facc15;
+      color: #11171f;
+    }
+
+    .news-meta {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .news-title {
+      font-size: 18px;
+      font-weight: bold;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .news-image {
+      width: 100%;
+      max-height: 320px;
+      object-fit: cover;
+      border-radius: 2px;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .news-body {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+    }
+
+    .delete-news-btn {
+      margin-top: 14px;
+      background-color: #dc2626;
+      color: #ffffff;
+      border: none;
+      border-radius: 2px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .delete-news-btn:hover { background-color: #b91c1c; }
+
+    .empty-msg {
+      color: #cbd5e1;
+      font-size: 14px;
+      padding: 16px 0;
+    }
+
+    .status-line {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #bae6fd;
+    }
+
+    @media (max-width: 640px) {
+      .choice-cards { grid-template-columns: 1fr; }
+      .search-box input { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="account-bar">
+    <a href="account.html" class="account-link" title="Go to profile">
+      <span class="mod-badge" id="modBadge">MOD</span>
+      <span id="navUsername">Account</span>
+      <img src="withoutprofile.png" alt="Profile" class="pfp" id="navPfp">
+    </a>
+  </div>
+
+  <header class="blue-banner">
+    <nav>
+      <ul class="nav-tabs">
+        <li><button id="tabPages">PAGES</button></li>
+        <li><button id="tabCreate">CREATE</button></li>
+        <li><button id="tabMarketplace">MARKETPLACE</button></li>
+        <li><button class="active" id="tabNews">NEWS</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="sub-bar">
+    <div class="category-switcher" role="group" aria-label="Announcement category">
+      <button type="button" class="cat-btn active" data-filter="all">ALL NEWS</button>
+      <button type="button" class="cat-btn" data-filter="archive">ARCHIVE ANNOUNCEMENTS</button>
+      <button type="button" class="cat-btn" data-filter="kogama">KOGAMA ANNOUNCEMENTS</button>
+    </div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search news..." aria-label="Search news">
+    </div>
+  </div>
+
+  <main class="container">
+    <section class="mod-composer" id="modComposer">
+      <h2>Moderator — Publish News</h2>
+      <form id="newsForm">
+        <div class="form-row">
+          <label>Choose Announcement Type</label>
+          <div class="choice-cards">
+            <button type="button" class="choice-option selected" data-category="archive">
+              <span>&#9670;</span> Archive Announcements
+            </button>
+            <button type="button" class="choice-option" data-category="kogama">
+              <span>&#9733;</span> KoGaMa Announcements
+            </button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label for="newsTitle">Title</label>
+          <input type="text" id="newsTitle" placeholder="Announcement title" required>
+        </div>
+
+        <div class="form-row">
+          <label for="newsImage">Image Link <span style="color:#94a3b8; font-weight:normal; text-transform:none;">(Optional)</span></label>
+          <input type="url" id="newsImage" placeholder="https://...">
+        </div>
+
+        <div class="form-row">
+          <label for="newsBody">Message</label>
+          <textarea id="newsBody" placeholder="Write the announcement..." required></textarea>
+        </div>
+
+        <button type="submit" class="publish-btn" id="publishNewsBtn">Publish News</button>
+        <div class="status-line" id="composerStatus"></div>
+      </form>
+    </section>
+
+    <section class="news-list" id="newsList">
+      <div class="empty-msg">Loading news...</div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      query,
+      orderBy,
+      getDocs,
+      getDoc,
+      doc,
+      addDoc,
+      deleteDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDfcQFI--FXBBTROVzaTcOYg3HUyXWJNlg",
+      authDomain: "teenagersitacardcomments.firebaseapp.com",
+      projectId: "teenagersitacardcomments",
+      storageBucket: "teenagersitacardcomments.firebasestorage.app",
+      messagingSenderId: "93806406823",
+      appId: "1:93806406823:web:74aaf1d240705293d0ff82",
+      measurementId: "G-3BWXXT2L03"
+    };
+
+    const MOD_UID = "jVKd4Kdc7iS0ZUMCN1WVxCEQknE2";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let isMod = false;
+    let allNews = [];
+    let activeFilter = "all";
+    let selectedCategory = "archive";
+
+    const navUsername = document.getElementById("navUsername");
+    const navPfp = document.getElementById("navPfp");
+    const modBadge = document.getElementById("modBadge");
+    const modComposer = document.getElementById("modComposer");
+    const newsForm = document.getElementById("newsForm");
+    const publishNewsBtn = document.getElementById("publishNewsBtn");
+    const composerStatus = document.getElementById("composerStatus");
+    const newsList = document.getElementById("newsList");
+    const searchInput = document.getElementById("searchInput");
+
+    document.getElementById("tabPages").addEventListener("click", () => {
+      window.location.href = "index.html";
+    });
+    document.getElementById("tabCreate").addEventListener("click", () => {
+      window.location.href = "create.html";
+    });
+    document.getElementById("tabMarketplace").addEventListener("click", () => {
+      window.location.href = "index.html";
+    });
+
+    document.querySelectorAll(".cat-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll(".cat-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderNews();
+      });
+    });
+
+    document.querySelectorAll(".choice-option").forEach((opt) => {
+      opt.addEventListener("click", () => {
+        selectedCategory = opt.dataset.category;
+        document.querySelectorAll(".choice-option").forEach((o) => o.classList.remove("selected"));
+        opt.classList.add("selected");
+      });
+    });
+
+    searchInput.addEventListener("input", renderNews);
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      isMod = !!(user && user.uid === MOD_UID);
+
+      if (user) {
+        let avatarUrl = "withoutprofile.png";
+        try {
+          const uSnap = await getDoc(doc(db, "users", user.uid));
+          if (uSnap.exists() && uSnap.data().avatar) avatarUrl = uSnap.data().avatar;
+        } catch {}
+        const localSaved = JSON.parse(localStorage.getItem("kogamaArchiveProfile") || "null");
+        if (avatarUrl === "withoutprofile.png" && localSaved && localSaved.uid === user.uid && localSaved.avatar) {
+          avatarUrl = localSaved.avatar;
+        }
+        navPfp.src = avatarUrl;
+        navUsername.textContent = user.displayName || "Account";
+      } else {
+        navPfp.src = "withoutprofile.png";
+        navUsername.textContent = "Account";
+      }
+
+      modBadge.style.display = isMod ? "inline-block" : "none";
+      modComposer.classList.toggle("visible", isMod);
+
+      await loadNews();
+    });
+
+    async function loadNews() {
+      try {
+        const q = query(collection(db, "news"), orderBy("createdAt", "desc"));
+        const snap = await getDocs(q);
+        allNews = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderNews();
+      } catch (err) {
+        newsList.innerHTML = `<div class="empty-msg">Error loading news: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function renderNews() {
+      const term = searchInput.value.trim().toLowerCase();
+      const filtered = allNews.filter((item) => {
+        const cat = item.category === "kogama" ? "kogama" : "archive";
+        if (activeFilter !== "all" && cat !== activeFilter) return false;
+        if (!term) return true;
+        const haystack = `${item.title || ""} ${item.body || ""} ${cat === "kogama" ? "kogama announcements" : "archive announcements"}`.toLowerCase();
+        return haystack.includes(term);
+      });
+
+      if (filtered.length === 0) {
+        newsList.innerHTML = `<div class="empty-msg">No news found.</div>`;
+        return;
+      }
+
+      newsList.innerHTML = "";
+      filtered.forEach((item) => {
+        const cat = item.category === "kogama" ? "kogama" : "archive";
+        const catLabel = cat === "kogama" ? "KoGaMa Announcements" : "Archive Announcements";
+
+        const card = document.createElement("article");
+        card.className = "news-card";
+        card.innerHTML = `
+          <div class="news-top">
+            <span class="cat-tag ${cat}">${catLabel}</span>
+            <span class="news-meta">By ${escapeHtml(item.authorName || "Moderator")} · ${formatTime(item.createdAt)}</span>
+          </div>
+          <h3 class="news-title">${escapeHtml(item.title || "Untitled")}</h3>
+          ${item.imageUrl ? `<img src="${escapeHtml(item.imageUrl)}" alt="News image" class="news-image">` : ""}
+          <p class="news-body">${escapeHtml(item.body || "")}</p>
+          ${isMod ? '<button type="button" class="delete-news-btn">Delete News</button>' : ""}
+        `;
+
+        const delBtn = card.querySelector(".delete-news-btn");
+        if (delBtn) {
+          delBtn.addEventListener("click", async () => {
+            if (!isMod || !confirm("Delete this news post?")) return;
+            try {
+              await deleteDoc(doc(db, "news", item.id));
+              allNews = allNews.filter((n) => n.id !== item.id);
+              renderNews();
+            } catch (err) {
+              alert(`Error deleting news (${err.code}): ${err.message}`);
+            }
+          });
+        }
+
+        newsList.appendChild(card);
+      });
+    }
+
+    newsForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser || currentUser.uid !== MOD_UID) {
+        composerStatus.textContent = "Only the authorized moderator can post news.";
+        return;
+      }
+
+      const title = document.getElementById("newsTitle").value.trim();
+      const body = document.getElementById("newsBody").value.trim();
+      const imageUrl = document.getElementById("newsImage").value.trim();
+
+      if (!title || !body) return;
+
+      publishNewsBtn.disabled = true;
+      composerStatus.textContent = "Publishing...";
+
+      try {
+        await addDoc(collection(db, "news"), {
+          title,
+          body,
+          imageUrl: imageUrl || "",
+          category: selectedCategory,
+          authorName: currentUser.displayName || "Moderator",
+          authorUid: currentUser.uid,
+          createdAt: serverTimestamp()
+        });
+
+        newsForm.reset();
+        composerStatus.textContent = "News published!";
+        await loadNews();
+      } catch (err) {
+        composerStatus.textContent = `Error (${err.code}): ${err.message}`;
+      } finally {
+        publishNewsBtn.disabled = false;
+      }
+    });
+
+    function formatTime(ts) {
+      if (!ts || !ts.toDate) return "just now";
+      return ts.toDate().toLocaleDateString();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+  </script>
+</body>
+</html>
