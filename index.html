@@ -1,24 +1,21 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KoGaMa Archive — Home</title>
   <link rel="icon" type="image/png" href="kogamaarchive.png">
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: Arial, Helvetica, sans-serif;
       background-color: #425263;
       color: #ffffff;
+      min-height: 100vh;
     }
 
-    /* 1. Barra nera in alto (profilo, notifiche, ingranaggio) */
+    /* 1. Barra nera in alto */
     .account-bar {
       background-color: #0b0e12;
       height: 44px;
@@ -59,11 +56,35 @@
       padding: 4px;
     }
 
-    .icon-btn:hover {
+    .icon-btn:hover { color: #ffffff; }
+
+    /* Bottone MAIL solo per moderatore */
+    .mail-btn {
+      display: none;
+      background-color: #dc2626;
       color: #ffffff;
+      border: none;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      border-radius: 2px;
+      cursor: pointer;
     }
 
-    /* Pop-up delle notifiche */
+    .mail-btn:hover { background-color: #b91c1c; }
+
+    .mod-badge {
+      display: none;
+      background-color: #facc15;
+      color: #11171f;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 2px 5px;
+      border-radius: 2px;
+    }
+
+    /* Pop-up notifiche */
     .notif-popup {
       display: none;
       position: absolute;
@@ -76,9 +97,7 @@
       z-index: 100;
     }
 
-    .notif-popup.open {
-      display: block;
-    }
+    .notif-popup.open { display: block; }
 
     .notif-header {
       background-color: #11171f;
@@ -96,7 +115,7 @@
       border-bottom: 1px solid #263240;
     }
 
-    /* 2. Fascia blu dietro ai pulsanti principali */
+    /* 2. Fascia blu */
     .blue-banner {
       background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
       padding: 28px 24px 0 24px;
@@ -108,7 +127,6 @@
       list-style: none;
     }
 
-    /* Tasti più spessi */
     .nav-tabs button {
       background-color: transparent;
       color: #ffffff;
@@ -121,16 +139,10 @@
       border-radius: 6px 6px 0 0;
     }
 
-    .nav-tabs button:hover {
-      background-color: rgba(255, 255, 255, 0.15);
-    }
+    .nav-tabs button:hover { background-color: rgba(255, 255, 255, 0.15); }
+    .nav-tabs button.active { background-color: #ffffff; color: #11171f; }
 
-    .nav-tabs button.active {
-      background-color: #ffffff;
-      color: #11171f;
-    }
-
-    /* 3. Barra nera con filtri e ricerca */
+    /* 3. Barra filtri e ricerca */
     .sub-bar {
       background-color: #0b0e12;
       padding: 0 24px;
@@ -172,7 +184,7 @@
       width: 240px;
     }
 
-    /* 4. Griglia delle schede */
+    /* 4. Griglia */
     .container {
       max-width: 1200px;
       margin: 26px auto;
@@ -190,13 +202,28 @@
       border: 2px solid #334155;
       padding: 8px;
       cursor: pointer;
+      position: relative;
     }
 
-    .card:hover {
-      border-color: #0077d6;
+    .card:hover { border-color: #0077d6; }
+
+    .card.is-deleted {
+      border-color: #ef4444;
+      opacity: 0.78;
     }
 
-    /* Anteprime con sfondo grigio */
+    .deleted-tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background-color: #dc2626;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 2px 6px;
+      text-transform: uppercase;
+    }
+
     .thumb {
       width: 100%;
       height: 130px;
@@ -211,6 +238,12 @@
       overflow: hidden;
     }
 
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
     .card-title {
       font-size: 12px;
       font-weight: bold;
@@ -221,34 +254,257 @@
       text-overflow: ellipsis;
     }
 
+    .empty-msg {
+      color: #cbd5e1;
+      font-size: 14px;
+      padding: 20px 0;
+    }
+
+    /* 5. Finestra/Modale per aprire il post dentro index.html */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.72);
+      z-index: 200;
+      overflow-y: auto;
+      padding: 28px 16px;
+    }
+
+    .modal-overlay.open { display: block; }
+
+    .post-modal {
+      max-width: 780px;
+      margin: 0 auto;
+      background-color: #2c3947;
+      border: 2px solid #0b0e12;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-header {
+      background-color: #0b0e12;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #0077d6;
+    }
+
+    .modal-header h2 {
+      font-size: 16px;
+      text-transform: uppercase;
+    }
+
+    .close-btn {
+      background: #334155;
+      color: #ffffff;
+      border: none;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .close-btn:hover { background: #475569; }
+
+    .modal-body { padding: 20px; }
+
+    .post-cover {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      background-color: #8a8f96;
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .post-meta {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 12px;
+    }
+
+    .post-text {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #f1f5f9;
+      white-space: pre-wrap;
+      margin-bottom: 18px;
+    }
+
+    .post-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #3f4f61;
+    }
+
+    .action-btn {
+      background-color: #0077d6;
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+
+    .action-btn:hover { background-color: #0284c7; }
+    .action-btn.danger { background-color: #dc2626; }
+    .action-btn.danger:hover { background-color: #b91c1c; }
+    .action-btn.secondary { background-color: #475569; }
+
+    /* Sezione Commenti (stile esatto dello screenshot) */
+    .comments-section textarea {
+      width: 100%;
+      min-height: 70px;
+      padding: 10px 12px;
+      border: 1px solid #334155;
+      background-color: #ffffff;
+      color: #11171f;
+      font-size: 14px;
+      font-family: inherit;
+      margin-bottom: 8px;
+      resize: vertical;
+    }
+
+    .comment-list {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .comment-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .comment-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      object-fit: cover;
+      background-color: #334155;
+      flex-shrink: 0;
+    }
+
+    .comment-bubble {
+      position: relative;
+      flex: 1;
+      background-color: #c8d1d9;
+      color: #11171f;
+      padding: 10px 14px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    /* Triangolino a sinistra del fumetto */
+    .comment-bubble::before {
+      content: "";
+      position: absolute;
+      left: -8px;
+      top: 12px;
+      width: 0;
+      height: 0;
+      border-top: 7px solid transparent;
+      border-bottom: 7px solid transparent;
+      border-right: 8px solid #c8d1d9;
+    }
+
+    /* Evidenziazione rossa solo per il moderatore se segnalato */
+    .comment-bubble.flagged-mod {
+      background-color: #fee2e2;
+      border: 2px solid #dc2626;
+    }
+
+    .comment-bubble.flagged-mod::before {
+      border-right-color: #dc2626;
+    }
+
+    .comment-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      gap: 10px;
+    }
+
+    .comment-author {
+      font-weight: bold;
+      color: #1e293b;
+    }
+
+    .comment-time {
+      font-weight: normal;
+      color: #64748b;
+      font-size: 12px;
+      margin-left: 6px;
+    }
+
+    .comment-report-btn {
+      background: none;
+      border: none;
+      color: #64748b;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .comment-report-btn:hover { color: #dc2626; }
+
+    .mod-flag-note {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #991b1b;
+      font-weight: bold;
+    }
+
+    /* Pannello MAIL segnalazioni (solo moderatore) */
+    .mail-item {
+      background-color: #18202c;
+      border-left: 4px solid #dc2626;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
     @media (max-width: 800px) {
-      .grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
+      .grid { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
 <body>
 
-  <!-- Barra in alto con profilo, notifiche e ingranaggio (simboli Unicode) -->
+  <!-- Barra in alto -->
   <div class="account-bar">
-    <a href="account.html" class="account-link" title="Vai al profilo">
-      <span>Account</span>
-      <img src="withoutprofile.png" alt="Profilo" class="pfp">
+    <button class="mail-btn" id="mailBtn" title="Reports Mail">MAIL (0)</button>
+
+    <a href="account.html" class="account-link" title="Go to profile">
+      <span class="mod-badge" id="modBadge">MOD</span>
+      <span id="navUsername">Account</span>
+      <img src="withoutprofile.png" alt="Profile" class="pfp">
     </a>
 
-    <button class="icon-btn" id="notifBtn" title="Notifiche" aria-label="Notifiche">&#128276;&#xFE0E;</button>
-    <button class="icon-btn" id="settingsBtn" title="Impostazioni" aria-label="Impostazioni">&#9881;&#xFE0E;</button>
+    <button class="icon-btn" id="notifBtn" title="Notifications" aria-label="Notifications">&#128276;&#xFE0E;</button>
+    <button class="icon-btn" id="settingsBtn" title="Settings" aria-label="Settings">&#9881;&#xFE0E;</button>
 
-    <!-- Pop-up notifiche -->
     <div class="notif-popup" id="notifPopup">
-      <div class="notif-header">Notifiche</div>
-      <div class="notif-item">Nessuna nuova notifica.</div>
-      <div class="notif-item">Benvenuto su KoGaMa Archive!</div>
+      <div class="notif-header">Notifications</div>
+      <div class="notif-item">No new notifications.</div>
+      <div class="notif-item">Welcome to KoGaMa Archive!</div>
     </div>
   </div>
 
-  <!-- Fascia blu con i tab più spessi -->
+  <!-- Fascia blu -->
   <header class="blue-banner">
     <nav>
       <ul class="nav-tabs">
@@ -260,77 +516,422 @@
     </nav>
   </header>
 
-  <!-- Barra filtri e ricerca -->
+  <!-- Filtri e ricerca -->
   <div class="sub-bar">
     <div class="filters">
-      <span>HOT NEW</span>
-      <span>HIGHEST RATED</span>
-      <span>POPULAR TODAY</span>
-      <span class="active-filter">ALL PAGES</span>
+      <span class="active-filter" id="filterAll">ALL PAGES</span>
+      <span id="filterDeleted" style="display:none; color:#fca5a5;">DELETED (MOD)</span>
     </div>
     <div class="search-box">
-      <input type="text" placeholder="Search pages..." aria-label="Search pages">
+      <input type="text" id="searchInput" placeholder="Search pages..." aria-label="Search pages">
     </div>
   </div>
 
-  <!-- Griglia -->
+  <!-- Griglia dei post -->
   <main class="container">
-    <section class="grid">
-      <article class="card">
-        <div class="thumb">Anteprima 1</div>
-        <div class="card-title">BLOCCHI E COSTRUZIONE</div>
-      </article>
-
-      <article class="card">
-        <div class="thumb">Anteprima 2</div>
-        <div class="card-title">ARMI E OGGETTI</div>
-      </article>
-
-      <article class="card">
-        <div class="thumb">Anteprima 3</div>
-        <div class="card-title">STORIA DI KOGAMA</div>
-      </article>
-
-      <article class="card">
-        <div class="thumb">Anteprima 4</div>
-        <div class="card-title">MAPPE E MINIGIOCHI</div>
-      </article>
-
-      <article class="card">
-        <div class="thumb">Anteprima 5</div>
-        <div class="card-title">GUIDA AL MARKETPLACE</div>
-      </article>
-
-      <article class="card">
-        <div class="thumb">Anteprima 6</div>
-        <div class="card-title">COMANDI E LOGICA</div>
-      </article>
-
-      <article class="card">
-        <div class="thumb">Anteprima 7</div>
-        <div class="card-title">EVENTI E AGGIORNAMENTI</div>
-      </article>
-
-      <article class="card">
-        <div class="thumb">Anteprima 8</div>
-        <div class="card-title">TERMINOLOGIA DELLA COMMUNITY</div>
-      </article>
+    <section class="grid" id="postsGrid">
+      <div class="empty-msg">Loading archive pages...</div>
     </section>
   </main>
 
-  <script>
-    const notifBtn = document.getElementById('notifBtn');
-    const notifPopup = document.getElementById('notifPopup');
-    const tabCreate = document.getElementById('tabCreate');
+  <!-- Modale Post (apre il post dentro index.html) -->
+  <div class="modal-overlay" id="postModalOverlay">
+    <div class="post-modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Post Title</h2>
+        <button class="close-btn" id="closePostModal">CLOSE</button>
+      </div>
+      <div class="modal-body">
+        <img id="modalCover" class="post-cover" alt="Cover" style="display:none;">
+        <div class="post-meta" id="modalMeta"></div>
+        <div class="post-text" id="modalBody"></div>
 
-    notifBtn.addEventListener('click', function () {
-      notifPopup.classList.toggle('open');
+        <div class="post-actions">
+          <button class="action-btn" id="likeBtn">&#9829;&#xFE0E; LIKE (0)</button>
+          <button class="action-btn secondary" id="reportPostBtn">REPORT POST</button>
+          <button class="action-btn danger" id="deletePostBtn" style="display:none;">DELETE</button>
+          <button class="action-btn danger" id="purgePostBtn" style="display:none;">DISCARD FOREVER</button>
+        </div>
+
+        <div class="comments-section">
+          <textarea id="commentInput" placeholder="Write a comment..."></textarea>
+          <button class="action-btn" id="sendCommentBtn">POST COMMENT</button>
+          <div class="comment-list" id="commentList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale MAIL Segnalazioni (solo moderatore) -->
+  <div class="modal-overlay" id="mailModalOverlay">
+    <div class="post-modal">
+      <div class="modal-header">
+        <h2>Moderator Mail — Reports</h2>
+        <button class="close-btn" id="closeMailModal">CLOSE</button>
+      </div>
+      <div class="modal-body" id="mailList">
+        <div class="empty-msg">No reports yet.</div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      query,
+      orderBy,
+      getDocs,
+      getDoc,
+      doc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      arrayUnion,
+      arrayRemove,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDfcQFI--FXBBTROVzaTcOYg3HUyXWJNlg",
+      authDomain: "teenagersitacardcomments.firebaseapp.com",
+      projectId: "teenagersitacardcomments",
+      storageBucket: "teenagersitacardcomments.firebasestorage.app",
+      messagingSenderId: "93806406823",
+      appId: "1:93806406823:web:74aaf1d240705293d0ff82",
+      measurementId: "G-3BWXXT2L03"
+    };
+
+    const MOD_UID = "jVKd4Kdc7iS0ZUMCN1WVxCEQknE2";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let isMod = false;
+    let allPosts = [];
+    let showDeletedOnly = false;
+    let activePost = null;
+
+    const postsGrid = document.getElementById("postsGrid");
+    const searchInput = document.getElementById("searchInput");
+    const navUsername = document.getElementById("navUsername");
+    const modBadge = document.getElementById("modBadge");
+    const mailBtn = document.getElementById("mailBtn");
+    const filterAll = document.getElementById("filterAll");
+    const filterDeleted = document.getElementById("filterDeleted");
+
+    // Modale Post
+    const postModalOverlay = document.getElementById("postModalOverlay");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalCover = document.getElementById("modalCover");
+    const modalMeta = document.getElementById("modalMeta");
+    const modalBody = document.getElementById("modalBody");
+    const likeBtn = document.getElementById("likeBtn");
+    const reportPostBtn = document.getElementById("reportPostBtn");
+    const deletePostBtn = document.getElementById("deletePostBtn");
+    const purgePostBtn = document.getElementById("purgePostBtn");
+    const commentInput = document.getElementById("commentInput");
+    const sendCommentBtn = document.getElementById("sendCommentBtn");
+    const commentList = document.getElementById("commentList");
+
+    // Navigazione e notifiche
+    document.getElementById("notifBtn").addEventListener("click", () => {
+      document.getElementById("notifPopup").classList.toggle("open");
+    });
+    document.getElementById("tabCreate").addEventListener("click", () => {
+      window.location.href = "create.html";
+    });
+    document.getElementById("closePostModal").addEventListener("click", () => {
+      postModalOverlay.classList.remove("open");
+      activePost = null;
+    });
+    document.getElementById("closeMailModal").addEventListener("click", () => {
+      document.getElementById("mailModalOverlay").classList.remove("open");
     });
 
-    tabCreate.addEventListener('click', function () {
-      window.location.href = 'create.html';
+    filterAll.addEventListener("click", () => {
+      showDeletedOnly = false;
+      filterAll.classList.add("active-filter");
+      filterDeleted.classList.remove("active-filter");
+      renderGrid();
     });
+
+    filterDeleted.addEventListener("click", () => {
+      showDeletedOnly = true;
+      filterDeleted.classList.add("active-filter");
+      filterAll.classList.remove("active-filter");
+      renderGrid();
+    });
+
+    searchInput.addEventListener("input", renderGrid);
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      isMod = !!(user && user.uid === MOD_UID);
+
+      navUsername.textContent = user ? (user.displayName || "Account") : "Account";
+      modBadge.style.display = isMod ? "inline-block" : "none";
+      mailBtn.style.display = isMod ? "inline-block" : "none";
+      filterDeleted.style.display = isMod ? "inline-block" : "none";
+
+      await loadPosts();
+      if (isMod) await loadReportsCount();
+
+      // Se arrivi da create.html con ?open=ID, apre subito quel post
+      const openId = new URLSearchParams(window.location.search).get("open");
+      if (openId) {
+        const found = allPosts.find((p) => p.id === openId);
+        if (found) openPost(found);
+      }
+    });
+
+    async function loadPosts() {
+      try {
+        const q = query(collection(db, "pages"), orderBy("createdAt", "desc"));
+        const snap = await getDocs(q);
+        allPosts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderGrid();
+      } catch (err) {
+        postsGrid.innerHTML = `<div class="empty-msg">Error loading pages: ${err.message}</div>`;
+      }
+    }
+
+    function renderGrid() {
+      const term = searchInput.value.trim().toLowerCase();
+      const filtered = allPosts.filter((p) => {
+        if (showDeletedOnly) {
+          if (!p.deleted) return false;
+        } else {
+          if (p.deleted) return false;
+        }
+        return !term || (p.title || "").toLowerCase().includes(term);
+      });
+
+      if (filtered.length === 0) {
+        postsGrid.innerHTML = `<div class="empty-msg">${showDeletedOnly ? "No deleted posts." : "No archive pages yet. Click CREATE to publish one!"}</div>`;
+        return;
+      }
+
+      postsGrid.innerHTML = "";
+      filtered.forEach((post) => {
+        const card = document.createElement("article");
+        card.className = "card" + (post.deleted ? " is-deleted" : "");
+
+        const imgHtml = post.coverImage
+          ? `<img src="${post.coverImage}" alt="Cover">`
+          : `<span>No cover</span>`;
+
+        card.innerHTML = `
+          ${post.deleted ? '<span class="deleted-tag">DELETED</span>' : ""}
+          <div class="thumb">${imgHtml}</div>
+          <div class="card-title">${escapeHtml(post.title || "Untitled")}</div>
+        `;
+        card.addEventListener("click", () => openPost(post));
+        postsGrid.appendChild(card);
+      });
+    }
+
+    async function openPost(post) {
+      activePost = post;
+      modalTitle.textContent = post.title || "Untitled";
+      modalBody.textContent = post.body || "";
+      modalMeta.textContent = `By ${post.authorName || "Player"}`;
+
+      if (post.coverImage) {
+        modalCover.src = post.coverImage;
+        modalCover.style.display = "block";
+      } else {
+        modalCover.style.display = "none";
+      }
+
+      updateLikeButton();
+
+      const canDelete = isMod || (currentUser && currentUser.uid === post.authorUid);
+      deletePostBtn.style.display = canDelete && !post.deleted ? "inline-block" : "none";
+      purgePostBtn.style.display = isMod ? "inline-block" : "none";
+
+      postModalOverlay.classList.add("open");
+      await loadComments(post.id);
+    }
+
+    function updateLikeButton() {
+      const likes = Array.isArray(activePost?.likes) ? activePost.likes : [];
+      const liked = currentUser && likes.includes(currentUser.uid);
+      likeBtn.innerHTML = `${liked ? "&#9829;&#xFE0E; LIKED" : "&#9825;&#xFE0E; LIKE"} (${likes.length})`;
+    }
+
+    likeBtn.addEventListener("click", async () => {
+      if (!currentUser || !activePost) {
+        alert("Please sign in on account.html to like posts.");
+        return;
+      }
+      const likes = Array.isArray(activePost.likes) ? activePost.likes : [];
+      const ref = doc(db, "pages", activePost.id);
+      if (likes.includes(currentUser.uid)) {
+        await updateDoc(ref, { likes: arrayRemove(currentUser.uid) });
+        activePost.likes = likes.filter((u) => u !== currentUser.uid);
+      } else {
+        await updateDoc(ref, { likes: arrayUnion(currentUser.uid) });
+        activePost.likes = [...likes, currentUser.uid];
+      }
+      updateLikeButton();
+    });
+
+    // Eliminazione soft (visibile solo al mod in DELETED)
+    deletePostBtn.addEventListener("click", async () => {
+      if (!activePost || !confirm("Delete this post?")) return;
+      await updateDoc(doc(db, "pages", activePost.id), { deleted: true });
+      activePost.deleted = true;
+      postModalOverlay.classList.remove("open");
+      renderGrid();
+    });
+
+    // Scarto definitivo (solo mod)
+    purgePostBtn.addEventListener("click", async () => {
+      if (!isMod || !activePost || !confirm("Permanently discard this post?")) return;
+      await deleteDoc(doc(db, "pages", activePost.id));
+      allPosts = allPosts.filter((p) => p.id !== activePost.id);
+      postModalOverlay.classList.remove("open");
+      renderGrid();
+    });
+
+    // Segnalazione post
+    reportPostBtn.addEventListener("click", async () => {
+      if (!activePost) return;
+      const reason = prompt("Why are you reporting this post? (Include trigger words if any):");
+      if (!reason) return;
+      await addDoc(collection(db, "reports"), {
+        type: "post",
+        postId: activePost.id,
+        postTitle: activePost.title || "",
+        reason,
+        reportedBy: currentUser ? (currentUser.displayName || currentUser.uid) : "Guest",
+        createdAt: serverTimestamp()
+      });
+      alert("Report sent to moderator.");
+      if (isMod) await loadReportsCount();
+    });
+
+    // Commenti
+    sendCommentBtn.addEventListener("click", async () => {
+      if (!currentUser || !activePost) {
+        alert("Please sign in on account.html to comment.");
+        return;
+      }
+      const text = commentInput.value.trim();
+      if (!text) return;
+
+      await addDoc(collection(db, "pages", activePost.id, "comments"), {
+        text,
+        authorName: currentUser.displayName || "Player",
+        authorUid: currentUser.uid,
+        flagged: false,
+        flagReason: "",
+        createdAt: serverTimestamp()
+      });
+      commentInput.value = "";
+      await loadComments(activePost.id);
+    });
+
+    async function loadComments(postId) {
+      const q = query(collection(db, "pages", postId, "comments"), orderBy("createdAt", "desc"));
+      const snap = await getDocs(q);
+      const comments = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+      if (comments.length === 0) {
+        commentList.innerHTML = `<div class="empty-msg">No comments yet.</div>`;
+        return;
+      }
+
+      commentList.innerHTML = "";
+      comments.forEach((c) => {
+        const row = document.createElement("div");
+        row.className = "comment-row";
+        const showRed = isMod && c.flagged;
+
+        row.innerHTML = `
+          <img src="withoutprofile.png" alt="Avatar" class="comment-avatar">
+          <div class="comment-bubble ${showRed ? "flagged-mod" : ""}">
+            <div class="comment-head">
+              <div>
+                <span class="comment-author">${escapeHtml(c.authorName || "Player")}</span>
+                <span class="comment-time">${formatTime(c.createdAt)}</span>
+              </div>
+              <button class="comment-report-btn" data-cid="${c.id}">Report</button>
+            </div>
+            <div>${escapeHtml(c.text || "")}</div>
+            ${showRed ? `<div class="mod-flag-note">REPORTED — Trigger/Reason: ${escapeHtml(c.flagReason || "Flagged")}</div>` : ""}
+          </div>
+        `;
+
+        row.querySelector(".comment-report-btn").addEventListener("click", async () => {
+          const reason = prompt("Report this comment (write trigger words / reason):");
+          if (!reason) return;
+          await updateDoc(doc(db, "pages", postId, "comments", c.id), {
+            flagged: true,
+            flagReason: reason
+          });
+          await addDoc(collection(db, "reports"), {
+            type: "comment",
+            postId,
+            postTitle: activePost.title || "",
+            commentText: c.text || "",
+            reason,
+            reportedBy: currentUser ? (currentUser.displayName || currentUser.uid) : "Guest",
+            createdAt: serverTimestamp()
+          });
+          alert("Comment reported to moderator.");
+          await loadComments(postId);
+          if (isMod) await loadReportsCount();
+        });
+
+        commentList.appendChild(row);
+      });
+    }
+
+    // MAIL segnalazioni (solo moderatore)
+    async function loadReportsCount() {
+      const snap = await getDocs(collection(db, "reports"));
+      mailBtn.textContent = `MAIL (${snap.size})`;
+    }
+
+    mailBtn.addEventListener("click", async () => {
+      if (!isMod) return;
+      const mailList = document.getElementById("mailList");
+      const q = query(collection(db, "reports"), orderBy("createdAt", "desc"));
+      const snap = await getDocs(q);
+      if (snap.empty) {
+        mailList.innerHTML = `<div class="empty-msg">No reports yet.</div>`;
+      } else {
+        mailList.innerHTML = snap.docs.map((d) => {
+          const r = d.data();
+          return `
+            <div class="mail-item">
+              <strong>[${escapeHtml(r.type || "report").toUpperCase()}]</strong> ${escapeHtml(r.postTitle || "")}<br>
+              ${r.commentText ? `<em>"${escapeHtml(r.commentText)}"</em><br>` : ""}
+              <strong>Trigger/Reason:</strong> ${escapeHtml(r.reason || "-")}<br>
+              <span style="color:#94a3b8; font-size:11px;">By: ${escapeHtml(r.reportedBy || "Guest")}</span>
+            </div>
+          `;
+        }).join("");
+      }
+      document.getElementById("mailModalOverlay").classList.add("open");
+    });
+
+    function formatTime(ts) {
+      if (!ts || !ts.toDate) return "just now";
+      return ts.toDate().toLocaleDateString();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
   </script>
-
 </body>
 </html>
