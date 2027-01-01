@@ -38,7 +38,7 @@
     }
 
     .top-strip {
-      background-color: rgba(11, 14, 18, 0.85);
+      background-color: rgba(11, 14, 18, 0.88);
       padding: 8px 14px;
       display: flex;
       justify-content: space-between;
@@ -58,8 +58,9 @@
 
     .channel-select,
     .team-select,
-    .nav-pill {
-      background-color: rgba(15, 23, 42, 0.9);
+    .nav-pill,
+    .mod-mini-btn {
+      background-color: rgba(15, 23, 42, 0.92);
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 2px;
@@ -71,8 +72,40 @@
       text-decoration: none;
     }
 
-    .nav-pill:hover {
+    .nav-pill:hover,
+    .mod-mini-btn:hover {
       border-color: #ffffff;
+    }
+
+    .mod-mini-btn.danger {
+      background-color: #991b1b;
+      border-color: #f87171;
+    }
+
+    .mod-ban-bar {
+      display: none;
+      background-color: rgba(15, 23, 42, 0.92);
+      border-bottom: 1px solid rgba(250, 204, 21, 0.45);
+      padding: 7px 14px;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .mod-ban-bar.visible {
+      display: flex;
+    }
+
+    .mod-ban-bar input {
+      background-color: #ffffff;
+      color: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 2px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-family: Arial, Helvetica, sans-serif;
+      min-width: 220px;
     }
 
     .chat-overlay {
@@ -204,6 +237,14 @@
     </div>
   </div>
 
+  <div class="mod-ban-bar" id="modBanBar">
+    <span style="color:#facc15;">MOD BAN:</span>
+    <input type="text" id="banTargetUidInput" placeholder="User UID to block/unblock..." />
+    <button type="button" class="mod-mini-btn danger" id="banUserBtn">Block UID</button>
+    <button type="button" class="mod-mini-btn" id="unbanUserBtn">Unblock UID</button>
+    <span id="modBanStatus" style="color:#bae6fd;"></span>
+  </div>
+
   <div class="chat-overlay">
     <div class="chat-messages" id="chatMessages">
       <div class="chat-line" style="color:rgba(255,255,255,0.65);">Loading messages...</div>
@@ -234,6 +275,8 @@
       limit,
       getDoc,
       doc,
+      setDoc,
+      deleteDoc,
       addDoc,
       onSnapshot,
       serverTimestamp
@@ -249,6 +292,7 @@
       measurementId: "G-3BWXXT2L03"
     };
 
+    const MOD_UID = "jVKd4Kdc7iS0ZUMCN1WVxCEQknE2";
     const TEAM_CHAT_CHANNELS = new Set(["two-players-thron", "war4-battle-organization"]);
     const TEAM_COLORS = {
       green: "#84cc16",
@@ -257,6 +301,35 @@
       blue: "#3b82f6",
       none: "#3b82f6"
     };
+
+    const SPAM_REPEAT_LIMIT = 3;
+    const SPAM_WINDOW_MS = 15000;
+    const SPAM_LOCK_MS = 60000;
+
+    const PROFANITY_LIST = [
+      // English
+      "fuck", "fucker", "fucking", "fucked", "shit", "shitty", "bitch", "bastard",
+      "asshole", "dick", "piss", "cunt", "whore", "slut", "dumbass", "motherfucker",
+      // Italian
+      "cazzo", "cazzi", "minchia", "stronzo", "stronza", "troia", "puttana", "puttanieri",
+      "vaffanculo", "fanculo", "coglione", "coglioni", "merda", "merde", "culo", "bocchino",
+      "pompino", "figa", "fica", "bastardo", "bastarda", "testa di cazzo",
+      // Spanish
+      "puta", "puto", "mierda", "cabron", "cabrona", "cojones", "gilipollas", "joder",
+      "chingar", "pendejo", "pendeja", "verga", "culero",
+      // French
+      "merde", "putain", "connard", "connasse", "salope", "encule", "enculer", "bordel",
+      "foutre", "nique", "ntm",
+      // German
+      "scheisse", "scheiße", "arschloch", "fotze", "hurensohn", "wichser", "verdammt",
+      // Portuguese
+      "caralho", "porra", "buceta", "filho da puta", "fdp", "merda", "cuzao", "otario"
+    ];
+
+    const PROFANITY_REGEX = new RegExp(
+      `(?<![a-zA-Z0-9_])(${PROFANITY_LIST.map((w) => escapeRegex(w)).join("|")})(?![a-zA-Z0-9_])`,
+      "i"
+    );
 
     const SESSION_KEY = "kogamaArchiveChatSessionId";
     let sessionId = sessionStorage.getItem(SESSION_KEY);
@@ -270,15 +343,26 @@
     const db = getFirestore(app);
 
     let currentUser = null;
+    let isMod = false;
+    let isBlockedByMod = false;
     let currentUsername = "Player1";
     let selectedTeam = "none";
     let activeChannel = "general-chat";
     let messageScope = "all";
     let unsubMessages = null;
 
+    let recentPhraseHistory = [];
+    let spamBlockedUntil = 0;
+    let spamReportedForBurst = false;
+
     const accountLink = document.getElementById("accountLink");
     const channelSelect = document.getElementById("channelSelect");
     const teamSelect = document.getElementById("teamSelect");
+    const modBanBar = document.getElementById("modBanBar");
+    const banTargetUidInput = document.getElementById("banTargetUidInput");
+    const banUserBtn = document.getElementById("banUserBtn");
+    const unbanUserBtn = document.getElementById("unbanUserBtn");
+    const modBanStatus = document.getElementById("modBanStatus");
     const chatMessages = document.getElementById("chatMessages");
     const scopeBtn = document.getElementById("scopeBtn");
     const chatForm = document.getElementById("chatForm");
@@ -288,6 +372,29 @@
 
     function stripEmojis(str) {
       return String(str || "").replace(EMOJI_REGEX, "");
+    }
+
+    function escapeRegex(s) {
+      return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function normalizeForProfanityCheck(str) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/0/g, "o")
+        .replace(/1/g, "i")
+        .replace(/3/g, "e")
+        .replace(/4/g, "a")
+        .replace(/5/g, "s")
+        .replace(/7/g, "t")
+        .replace(/[@$]/g, "a");
+    }
+
+    function containsProfanity(text) {
+      const plainText = String(text || "").replace(/<[^>]+>/g, " ");
+      const normalized = normalizeForProfanityCheck(plainText);
+      return PROFANITY_REGEX.test(plainText) || PROFANITY_REGEX.test(normalized);
     }
 
     chatInput.addEventListener("input", () => {
@@ -353,6 +460,63 @@
       subscribeMessages();
     });
 
+    async function checkIfBlocked(uid) {
+      if (!uid) {
+        isBlockedByMod = false;
+        return;
+      }
+      try {
+        const snap = await getDoc(doc(db, "bans", uid));
+        isBlockedByMod = snap.exists();
+      } catch {
+        isBlockedByMod = false;
+      }
+    }
+
+    banUserBtn.addEventListener("click", async () => {
+      if (!isMod) return;
+      const targetUid = banTargetUidInput.value.trim();
+      if (!targetUid) return;
+      try {
+        await setDoc(doc(db, "bans", targetUid), {
+          uid: targetUid,
+          reason: "Blocked by moderator in chat",
+          bannedBy: MOD_UID,
+          createdAt: serverTimestamp()
+        });
+        modBanStatus.textContent = `Blocked ${targetUid}`;
+      } catch (err) {
+        modBanStatus.textContent = `Error: ${err.message}`;
+      }
+    });
+
+    unbanUserBtn.addEventListener("click", async () => {
+      if (!isMod) return;
+      const targetUid = banTargetUidInput.value.trim();
+      if (!targetUid) return;
+      try {
+        await deleteDoc(doc(db, "bans", targetUid));
+        modBanStatus.textContent = `Unblocked ${targetUid}`;
+      } catch (err) {
+        modBanStatus.textContent = `Error: ${err.message}`;
+      }
+    });
+
+    async function reportSpamToModMail(senderUid, senderName, phrase) {
+      if (spamReportedForBurst) return;
+      spamReportedForBurst = true;
+      try {
+        await addDoc(collection(db, "notifications"), {
+          targetUid: MOD_UID,
+          type: "spam_report",
+          title: `Spam Alert: ${senderName}`,
+          message: `User ${senderName} (${senderUid}) repeated "${phrase}" in #${activeChannel} and was blocked.`,
+          read: false,
+          createdAt: serverTimestamp()
+        });
+      } catch {}
+    }
+
     function isSafeColor(rawColor) {
       const c = String(rawColor || "").trim();
       if (/^#[0-9a-fA-F]{3}$/.test(c) || /^#[0-9a-fA-F]{6}$/.test(c)) return c;
@@ -410,6 +574,7 @@
       const authorColor = TEAM_COLORS[teamKey] || TEAM_COLORS.blue;
       const isTeamScope = msg.scope === "team" && TEAM_CHAT_CHANNELS.has(msg.channel);
       const authorName = stripEmojis(msg.authorName || "Player1") || "Player1";
+      const displayBody = msg.censored ? "[Message censored]" : (msg.text || "");
 
       const line = document.createElement("div");
       line.className = "chat-line";
@@ -418,7 +583,7 @@
           isTeamScope
             ? ` <span class="chat-team-tag" style="color:${escapeAttr(authorColor)};">(Team)</span>`
             : ""
-        }: <span>${formatRichChatText(msg.text || "")}</span>
+        }: <span>${formatRichChatText(displayBody)}</span>
       `;
       return line;
     }
@@ -470,8 +635,41 @@
 
     chatForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const text = stripEmojis(chatInput.value).trim();
-      if (!text) return;
+      const rawClean = stripEmojis(chatInput.value).trim();
+      if (!rawClean) return;
+
+      const senderUid = currentUser ? currentUser.uid : sessionId;
+      const senderName = stripEmojis(currentUsername) || "Player1";
+
+      if (currentUser) {
+        await checkIfBlocked(currentUser.uid);
+      }
+
+      if (isBlockedByMod) {
+        alert("You have been blocked from chatting.");
+        return;
+      }
+
+      const now = Date.now();
+      if (now < spamBlockedUntil) {
+        const secLeft = Math.ceil((spamBlockedUntil - now) / 1000);
+        alert(`Spam lock active: wait ${secLeft}s.`);
+        return;
+      }
+
+      const normalizedPhrase = rawClean.toLowerCase().replace(/\s+/g, " ");
+      recentPhraseHistory = recentPhraseHistory.filter((entry) => now - entry.ts <= SPAM_WINDOW_MS);
+      recentPhraseHistory.push({ phrase: normalizedPhrase, ts: now });
+
+      const repeatedCount = recentPhraseHistory.filter((entry) => entry.phrase === normalizedPhrase).length;
+      if (repeatedCount >= SPAM_REPEAT_LIMIT) {
+        spamBlockedUntil = now + SPAM_LOCK_MS;
+        recentPhraseHistory = [];
+        await reportSpamToModMail(senderUid, senderName, rawClean);
+        spamReportedForBurst = false;
+        alert("Spam detected: you are temporarily blocked and reported.");
+        return;
+      }
 
       const supportsTeam = TEAM_CHAT_CHANNELS.has(activeChannel);
       const effectiveScope = supportsTeam && messageScope === "team" ? "team" : "all";
@@ -481,15 +679,19 @@
         return;
       }
 
+      const isCensored = containsProfanity(rawClean);
+      const finalText = isCensored ? "[Message censored]" : rawClean;
+
       chatInput.value = "";
       try {
         await addDoc(collection(db, "chats"), {
           channel: activeChannel,
           scope: effectiveScope,
           team: selectedTeam,
-          authorName: stripEmojis(currentUsername) || "Player1",
-          authorUid: currentUser ? currentUser.uid : sessionId,
-          text,
+          authorName: senderName,
+          authorUid: senderUid,
+          text: finalText,
+          censored: isCensored,
           createdAt: serverTimestamp()
         });
       } catch (err) {
@@ -499,7 +701,11 @@
 
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
+      isMod = !!(user && user.uid === MOD_UID);
+      modBanBar.classList.toggle("visible", isMod);
+
       if (user) {
+        await checkIfBlocked(user.uid);
         let displayName = user.displayName || "Player1";
         try {
           const snap = await getDoc(doc(db, "users", user.uid));
@@ -510,6 +716,7 @@
         currentUsername = stripEmojis(displayName) || "Player1";
         accountLink.textContent = currentUsername;
       } else {
+        isBlockedByMod = false;
         currentUsername = "Player1";
         accountLink.textContent = "ACCOUNT";
       }
