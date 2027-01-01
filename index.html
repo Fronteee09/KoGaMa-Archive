@@ -251,7 +251,6 @@
       color: #ffffff;
     }
 
-    /* Modale post e commenti */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -479,6 +478,7 @@
         <li><button type="button" id="tabMarketplace">MARKETPLACE</button></li>
         <li><button type="button" id="tabNews">NEWS</button></li>
         <li><button type="button" id="tabGuides">GUIDES</button></li>
+        <li><button type="button" id="tabChats">CHATS</button></li>
       </ul>
     </nav>
   </header>
@@ -580,6 +580,9 @@
     });
     document.getElementById("tabGuides").addEventListener("click", () => {
       window.location.href = "guides.html";
+    });
+    document.getElementById("tabChats").addEventListener("click", () => {
+      window.location.href = "chats.html";
     });
 
     document.querySelectorAll(".filter-btn").forEach((btn) => {
