@@ -340,7 +340,6 @@
     </div>
 
     <div class="box-body">
-      <!-- Form Registrazione / Login -->
       <form id="accountForm">
         <div class="form-group">
           <label for="username">Username (KoGaMa / ReGaMa / OpenKogama / Nickname)</label>
@@ -395,7 +394,6 @@
         <button type="submit" id="submitBtn" class="btn-submit">Register</button>
       </form>
 
-      <!-- Vista Profilo Normale -->
       <div class="profile-view" id="profileView">
         <div class="profile-header">
           <img src="withoutprofile.png" alt="Profile picture" class="avatar-preview" id="profileAvatar">
@@ -411,10 +409,11 @@
         </div>
 
         <div class="form-group">
-          <label>Update Profile Picture <span class="optional-tag">(Link or Upload)</span></label>
+          <label>Profile Picture <span class="optional-tag">(Set or Change — Link or Upload)</span></label>
           <div class="avatar-picker">
+            <img src="withoutprofile.png" alt="New avatar preview" class="avatar-preview" id="editAvatarPreview">
             <div class="avatar-controls">
-              <input type="url" id="editAvatarUrl" placeholder="New image link (https://...)">
+              <input type="url" id="editAvatarUrl" placeholder="Paste image link (https://...)">
               <input type="file" id="editAvatarFile" accept="image/*" style="font-size: 11px; color: #cbd5e1;">
               <button type="button" class="btn-submit" id="saveAvatarBtn" style="margin-top: 4px; padding: 8px; font-size: 12px;">Save Picture</button>
             </div>
@@ -426,7 +425,6 @@
           <div id="profilePrefs" style="font-size: 13px; color: #cbd5e1; line-height: 1.6;"></div>
         </div>
 
-        <!-- Pannello Ban solo per UID Moderatore -->
         <div class="mod-panel" id="modBanPanel">
           <h2>Moderator — Temporary User Ban</h2>
           <div class="form-group">
@@ -448,7 +446,6 @@
         <a href="index.html" class="back-link" id="homeLink">&larr; Back to Home</a>
       </div>
 
-      <!-- Vista Blocco Utente Bannato (no logout, no cambio account, solo messaggio al mod) -->
       <div class="ban-view" id="banView">
         <div class="ban-box">
           <h2>Account Temporarily Banned</h2>
@@ -526,6 +523,7 @@
 
     const profileView = document.getElementById("profileView");
     const profileAvatar = document.getElementById("profileAvatar");
+    const editAvatarPreview = document.getElementById("editAvatarPreview");
     const profileUsername = document.getElementById("profileUsername");
     const profileEmail = document.getElementById("profileEmail");
     const profileUid = document.getElementById("profileUid");
@@ -591,8 +589,10 @@
       });
     });
 
-    document.getElementById("editAvatarUrl").addEventListener("input", () => {
+    document.getElementById("editAvatarUrl").addEventListener("input", (e) => {
+      const val = e.target.value.trim();
       editAvatarData = "";
+      editAvatarPreview.src = val || profileAvatar.src || "withoutprofile.png";
     });
 
     document.getElementById("editAvatarFile").addEventListener("change", (e) => {
@@ -601,6 +601,7 @@
       compressImageFile(file, (dataUrl) => {
         editAvatarData = dataUrl;
         document.getElementById("editAvatarUrl").value = "";
+        editAvatarPreview.src = dataUrl;
       });
     });
 
@@ -677,6 +678,7 @@
 
       const avatarSrc = userData.avatar || (localSaved && localSaved.uid === user.uid && localSaved.avatar) || "withoutprofile.png";
       profileAvatar.src = avatarSrc;
+      editAvatarPreview.src = avatarSrc;
 
       const isMod = MODERATOR_UIDS.includes(user.uid);
       modBadge.style.display = isMod ? "inline-block" : "none";
@@ -759,10 +761,19 @@
       }
       try {
         await setDoc(doc(db, "users", currentUser.uid), {
+          username: currentUser.displayName || "Player",
           avatar: newAvatar,
           updatedAt: serverTimestamp()
         }, { merge: true });
+
+        const localSaved = JSON.parse(localStorage.getItem("kogamaArchiveProfile") || "null") || {};
+        localStorage.setItem(
+          "kogamaArchiveProfile",
+          JSON.stringify({ ...localSaved, uid: currentUser.uid, avatar: newAvatar })
+        );
+
         profileAvatar.src = newAvatar;
+        editAvatarPreview.src = newAvatar;
         editAvatarData = "";
         document.getElementById("editAvatarUrl").value = "";
         document.getElementById("editAvatarFile").value = "";
