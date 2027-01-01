@@ -509,6 +509,7 @@
     let currentUser = null;
     let formAvatarData = "";
     let editAvatarData = "";
+    let justRegistered = false;
 
     const modeTabs = document.getElementById("modeTabs");
     const tabRegister = document.getElementById("tabRegister");
@@ -631,7 +632,9 @@
 
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
-      clearMessage();
+      if (!justRegistered) {
+        clearMessage();
+      }
 
       if (!user) {
         modeTabs.style.display = "flex";
@@ -666,7 +669,8 @@
       banView.style.display = "none";
       guestBackLink.style.display = "none";
       profileView.style.display = "block";
-      headerSubtitle.textContent = "You are signed in";
+      headerSubtitle.textContent = justRegistered ? "Welcome! Your account is ready" : "You are signed in";
+      justRegistered = false;
 
       profileUsername.textContent = user.displayName || "Player";
       profileEmail.textContent = user.email || "-";
@@ -719,6 +723,7 @@
           const avatar = formAvatarData || document.getElementById("avatarUrl").value.trim() || "withoutprofile.png";
 
           showMessage("Creating account...");
+          justRegistered = true;
           const cred = await createUserWithEmailAndPassword(auth, authEmail, password);
           await updateProfile(cred.user, { displayName: username });
 
@@ -735,10 +740,13 @@
             JSON.stringify({ uid: cred.user.uid, username, email: rawEmail || null, avatar, prefs })
           );
 
-          showMessage(`Account created for "${username}"!`);
           form.reset();
           formAvatarData = "";
           document.getElementById("formAvatarPreview").src = "withoutprofile.png";
+
+          // Se vuoi che entri subito solo a volte (es. 50% delle volte), puoi mettere:
+          // if (Math.random() < 0.5) { await signOut(auth); showMessage("Account created! You can now log in."); }
+          showMessage(`Account created for "${username}"! Entering your profile...`);
         } else {
           showMessage("Signing in...");
           await signInWithEmailAndPassword(auth, authEmail, password);
@@ -746,6 +754,7 @@
           form.reset();
         }
       } catch (error) {
+        justRegistered = false;
         showMessage(`Error (${error.code}): ${error.message}`, true);
       } finally {
         submitBtn.disabled = false;
