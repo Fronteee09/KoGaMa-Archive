@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KoGaMa Archive — Create</title>
   <link rel="icon" type="image/png" href="kogamaarchive.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0284c7" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -260,6 +262,7 @@
         <li><button type="button" id="tabMarketplace">MARKETPLACE</button></li>
         <li><button type="button" id="tabNews">NEWS</button></li>
         <li><button type="button" id="tabGuides">GUIDES</button></li>
+        <li><button type="button" id="tabChats">CHATS</button></li>
       </ul>
     </nav>
   </header>
@@ -371,6 +374,9 @@
     });
     document.getElementById("tabGuides").addEventListener("click", () => {
       window.location.href = "guides.html";
+    });
+    document.getElementById("tabChats").addEventListener("click", () => {
+      window.location.href = "chats.html";
     });
 
     document.querySelectorAll(".choice-option").forEach((opt) => {
