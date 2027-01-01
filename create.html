@@ -225,6 +225,28 @@
     .status-msg.error {
       color: #fca5a5;
     }
+
+    .success-box {
+      display: none;
+      margin-top: 16px;
+      padding: 14px;
+      background-color: #18202c;
+      border-left: 4px solid #22c55e;
+      border-radius: 2px;
+      font-size: 13px;
+    }
+
+    .success-box.visible { display: block; }
+
+    .success-box a {
+      display: inline-block;
+      margin-top: 8px;
+      color: #38bdf8;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .success-box a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -240,10 +262,10 @@
   <header class="blue-banner">
     <nav>
       <ul class="nav-tabs">
-        <li><button id="tabPages">PAGES</button></li>
-        <li><button class="active" id="tabCreate">CREATE</button></li>
-        <li><button id="tabMarketplace">MARKETPLACE</button></li>
-        <li><button id="tabNews">NEWS</button></li>
+        <li><button type="button" id="tabPages">PAGES</button></li>
+        <li><button type="button" class="active" id="tabCreate">CREATE</button></li>
+        <li><button type="button" id="tabMarketplace">MARKETPLACE</button></li>
+        <li><button type="button" id="tabNews">NEWS</button></li>
       </ul>
     </nav>
   </header>
@@ -285,6 +307,11 @@
         </div>
 
         <div class="status-msg" id="statusMsg"></div>
+
+        <div class="success-box" id="successBox">
+          <div>Page published successfully!</div>
+          <a href="index.html" id="goHomeLink">Go to Pages &rarr;</a>
+        </div>
       </form>
     </section>
   </main>
@@ -327,22 +354,20 @@
     const createForm = document.getElementById("createForm");
     const publishBtn = document.getElementById("publishBtn");
     const statusMsg = document.getElementById("statusMsg");
+    const successBox = document.getElementById("successBox");
     const coverUrlInput = document.getElementById("coverUrl");
     const coverFileInput = document.getElementById("coverFile");
     const coverPreview = document.getElementById("coverPreview");
 
-    document.getElementById("tabPages").addEventListener("click", () => {
-      window.location.href = "index.html";
-    });
-    document.getElementById("tabMarketplace").addEventListener("click", () => {
-      window.location.href = "marketplace.html";
-    });
-    document.getElementById("tabNews").addEventListener("click", () => {
-      window.location.href = "news.html";
-    });
-    document.getElementById("cancelBtn").addEventListener("click", () => {
-      window.location.href = "index.html";
-    });
+    function navigateTo(targetFile) {
+      const baseDir = window.location.pathname.substring(0, window.location.pathname.lastIndexOf("/") + 1);
+      window.location.assign(`${baseDir}${targetFile}`);
+    }
+
+    document.getElementById("tabPages").addEventListener("click", () => navigateTo("index.html"));
+    document.getElementById("tabMarketplace").addEventListener("click", () => navigateTo("marketplace.html"));
+    document.getElementById("tabNews").addEventListener("click", () => navigateTo("news.html"));
+    document.getElementById("cancelBtn").addEventListener("click", () => navigateTo("index.html"));
 
     function setStatus(text, isError = false) {
       statusMsg.textContent = text;
@@ -424,10 +449,11 @@
       if (!title || !body) return;
 
       publishBtn.disabled = true;
+      successBox.classList.remove("visible");
       setStatus("Publishing page...");
 
       try {
-        const docRef = await addDoc(collection(db, "pages"), {
+        await addDoc(collection(db, "pages"), {
           title,
           body,
           coverImage,
@@ -438,7 +464,15 @@
           createdAt: serverTimestamp()
         });
 
-        window.location.href = `index.html?open=${encodeURIComponent(docRef.id)}`;
+        createForm.reset();
+        uploadedCoverData = "";
+        coverPreview.src = "kogamaarchive.png";
+        setStatus("");
+        successBox.classList.add("visible");
+
+        setTimeout(() => {
+          navigateTo("index.html");
+        }, 700);
       } catch (err) {
         setStatus(`Error (${err.code}): ${err.message}`, true);
         publishBtn.disabled = false;
