@@ -55,6 +55,31 @@
       margin-top: 4px;
     }
 
+    /* Schede Register / Log in */
+    .mode-tabs {
+      display: flex;
+      background-color: #11171f;
+      border-bottom: 1px solid #263240;
+    }
+
+    .mode-tabs button {
+      flex: 1;
+      padding: 11px;
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .mode-tabs button.active {
+      background-color: #18202c;
+      color: #ffffff;
+      border-bottom: 2px solid #0077d6;
+    }
+
     .box-body {
       padding: 22px 24px;
     }
@@ -148,6 +173,50 @@
       cursor: not-allowed;
     }
 
+    .btn-logout {
+      width: 100%;
+      margin-top: 14px;
+      padding: 10px;
+      background-color: #334155;
+      color: #ffffff;
+      border: none;
+      border-radius: 2px;
+      font-size: 13px;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-logout:hover {
+      background-color: #475569;
+    }
+
+    /* Vista profilo quando l'utente è loggato */
+    .profile-view {
+      display: none;
+    }
+
+    .profile-info {
+      background-color: #11171f;
+      border: 1px solid #263240;
+      padding: 14px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .mod-badge {
+      display: none;
+      background-color: #facc15;
+      color: #11171f;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 2px 6px;
+      border-radius: 2px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
     .back-link {
       display: block;
       text-align: center;
@@ -184,13 +253,20 @@
   <main class="account-box">
     <div class="box-header">
       <h1>KoGaMa Archive Account</h1>
-      <p>Create your wiki account</p>
+      <p id="headerSubtitle">Create or sign in to your wiki profile</p>
+    </div>
+
+    <!-- Schede Register / Log in (nascoste quando sei già loggato) -->
+    <div class="mode-tabs" id="modeTabs">
+      <button type="button" id="tabRegister" class="active">Register</button>
+      <button type="button" id="tabLogin">Log in</button>
     </div>
 
     <div class="box-body">
+      <!-- Form Registrazione / Login -->
       <form id="accountForm">
         <div class="form-group">
-          <label for="username">Username (KoGaMa / ReGaMa / OpenKogama / Nickname)</label>
+          <label for="username" id="usernameLabel">Username (KoGaMa / ReGaMa / OpenKogama / Nickname)</label>
           <input type="text" id="username" name="username" placeholder="Enter your username" required>
         </div>
 
@@ -204,7 +280,7 @@
           <input type="password" id="password" name="password" placeholder="At least 6 characters" minlength="6" required>
         </div>
 
-        <div class="preferences">
+        <div class="preferences" id="prefsSection">
           <h2>Preferences</h2>
 
           <label class="checkbox-item">
@@ -229,9 +305,29 @@
         </div>
 
         <button type="submit" id="submitBtn" class="btn-submit">Register</button>
-
-        <div class="status-msg" id="statusMsg"></div>
       </form>
+
+      <!-- Vista quando l'utente è già loggato -->
+      <div class="profile-view" id="profileView">
+        <div class="profile-info">
+          <div>
+            <strong>Username:</strong>
+            <span id="profileUsername">-</span>
+            <span class="mod-badge" id="modBadge">MOD</span>
+          </div>
+          <div><strong>Email:</strong> <span id="profileEmail">-</span></div>
+          <div><strong>UID:</strong> <span id="profileUid" style="font-size:11px; color:#94a3b8;">-</span></div>
+        </div>
+
+        <div class="preferences">
+          <h2>Saved Preferences</h2>
+          <div id="profilePrefs" style="font-size: 13px; color: #cbd5e1; line-height: 1.6;"></div>
+        </div>
+
+        <button type="button" id="logoutBtn" class="btn-logout">Log out</button>
+      </div>
+
+      <div class="status-msg" id="statusMsg"></div>
 
       <a href="index.html" class="back-link">&larr; Back to Home</a>
     </div>
@@ -243,7 +339,10 @@
     import {
       getAuth,
       createUserWithEmailAndPassword,
-      updateProfile
+      signInWithEmailAndPassword,
+      signOut,
+      updateProfile,
+      onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 
     const firebaseConfig = {
@@ -256,13 +355,32 @@
       measurementId: "G-3BWXXT2L03"
     };
 
+    const MODERATOR_UIDS = [
+      "jVKd4Kdc7iS0ZUMCN1WVxCEQknE2"
+    ];
+
     const app = initializeApp(firebaseConfig);
     getAnalytics(app);
     const auth = getAuth(app);
 
+    let mode = "register"; // "register" oppure "login"
+
+    const modeTabs = document.getElementById("modeTabs");
+    const tabRegister = document.getElementById("tabRegister");
+    const tabLogin = document.getElementById("tabLogin");
     const form = document.getElementById("accountForm");
+    const prefsSection = document.getElementById("prefsSection");
     const submitBtn = document.getElementById("submitBtn");
     const statusMsg = document.getElementById("statusMsg");
+    const headerSubtitle = document.getElementById("headerSubtitle");
+
+    const profileView = document.getElementById("profileView");
+    const profileUsername = document.getElementById("profileUsername");
+    const profileEmail = document.getElementById("profileEmail");
+    const profileUid = document.getElementById("profileUid");
+    const profilePrefs = document.getElementById("profilePrefs");
+    const modBadge = document.getElementById("modBadge");
+    const logoutBtn = document.getElementById("logoutBtn");
 
     function showMessage(text, isError = false) {
       statusMsg.style.display = "block";
@@ -270,57 +388,110 @@
       statusMsg.textContent = text;
     }
 
-    function buildAuthEmail(username, rawEmail) {
-      if (rawEmail) {
-        return rawEmail;
-      }
-      const cleanSlug = username
-        .toLowerCase()
-        .replace(/[^a-z0-9._-]/g, "");
-      const safePart = cleanSlug || "player";
-      return `${safePart}@kogama-archive.local`;
+    function clearMessage() {
+      statusMsg.style.display = "none";
+      statusMsg.textContent = "";
     }
+
+    function buildAuthEmail(username, rawEmail) {
+      if (rawEmail) return rawEmail;
+      const cleanSlug = username.toLowerCase().replace(/[^a-z0-9._-]/g, "");
+      return `${cleanSlug || "player"}@kogama-archive.local`;
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      clearMessage();
+      tabRegister.classList.toggle("active", mode === "register");
+      tabLogin.classList.toggle("active", mode === "login");
+      prefsSection.style.display = mode === "register" ? "block" : "none";
+      submitBtn.textContent = mode === "register" ? "Register" : "Log in";
+    }
+
+    tabRegister.addEventListener("click", () => setMode("register"));
+    tabLogin.addEventListener("click", () => setMode("login"));
+
+    // Riconoscimento automatico della sessione quando rientri su account.html
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        modeTabs.style.display = "none";
+        form.style.display = "none";
+        profileView.style.display = "block";
+        headerSubtitle.textContent = "You are signed in";
+
+        profileUsername.textContent = user.displayName || "Player";
+        profileEmail.textContent = user.email || "-";
+        profileUid.textContent = user.uid;
+
+        const isMod = MODERATOR_UIDS.includes(user.uid);
+        modBadge.style.display = isMod ? "inline-block" : "none";
+
+        const saved = JSON.parse(localStorage.getItem("kogamaArchiveProfile") || "null");
+        if (saved && saved.uid === user.uid && saved.prefs) {
+          profilePrefs.innerHTML = `
+            Notifications: ${saved.prefs.notifications ? "Yes" : "No"}<br>
+            Community updates: ${saved.prefs.communityUpdates ? "Yes" : "No"}<br>
+            Nostalgic content: ${saved.prefs.nostalgicContent ? "Yes" : "No"}<br>
+            News: ${saved.prefs.news ? "Yes" : "No"}
+          `;
+        } else {
+          profilePrefs.textContent = "No preferences saved in this browser.";
+        }
+      } else {
+        modeTabs.style.display = "flex";
+        form.style.display = "block";
+        profileView.style.display = "none";
+        headerSubtitle.textContent = "Create or sign in to your wiki profile";
+      }
+    });
 
     form.addEventListener("submit", async function (event) {
       event.preventDefault();
+      clearMessage();
 
       const username = document.getElementById("username").value.trim();
       const rawEmail = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
-
-      const prefs = {
-        notifications: document.getElementById("prefNotifications").checked,
-        communityUpdates: document.getElementById("prefCommunity").checked,
-        nostalgicContent: document.getElementById("prefNostalgic").checked,
-        news: document.getElementById("prefNews").checked
-      };
-
       const authEmail = buildAuthEmail(username, rawEmail);
 
       submitBtn.disabled = true;
-      showMessage("Creating account...");
 
       try {
-        const userCredential = await createUserWithEmailAndPassword(auth, authEmail, password);
-        await updateProfile(userCredential.user, { displayName: username });
+        if (mode === "register") {
+          const prefs = {
+            notifications: document.getElementById("prefNotifications").checked,
+            communityUpdates: document.getElementById("prefCommunity").checked,
+            nostalgicContent: document.getElementById("prefNostalgic").checked,
+            news: document.getElementById("prefNews").checked
+          };
 
-        localStorage.setItem(
-          "kogamaArchiveProfile",
-          JSON.stringify({
-            uid: userCredential.user.uid,
-            username,
-            email: rawEmail || null,
-            prefs
-          })
-        );
+          showMessage("Creating account...");
+          const cred = await createUserWithEmailAndPassword(auth, authEmail, password);
+          await updateProfile(cred.user, { displayName: username });
 
-        showMessage(`Account created for "${username}" (${userCredential.user.email}).`);
-        form.reset();
+          localStorage.setItem(
+            "kogamaArchiveProfile",
+            JSON.stringify({ uid: cred.user.uid, username, email: rawEmail || null, prefs })
+          );
+
+          showMessage(`Account created for "${username}"!`);
+          form.reset();
+        } else {
+          showMessage("Signing in...");
+          await signInWithEmailAndPassword(auth, authEmail, password);
+          showMessage("Signed in successfully!");
+          form.reset();
+        }
       } catch (error) {
         showMessage(`Error (${error.code}): ${error.message}`, true);
       } finally {
         submitBtn.disabled = false;
       }
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      await signOut(auth);
+      clearMessage();
     });
   </script>
 
