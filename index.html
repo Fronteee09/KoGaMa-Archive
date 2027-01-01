@@ -17,13 +17,13 @@
       color: #ffffff;
     }
 
-    /* 1. Barra nera altissima (quella con profilo, notifiche e ingranaggio) */
+    /* 1. Barra nera in alto (profilo, notifiche, ingranaggio) */
     .account-bar {
       background-color: #0b0e12;
       height: 44px;
       padding: 0 24px;
       display: flex;
-      justify-content: flex-end; /* spinge tutto a destra */
+      justify-content: flex-end;
       align-items: center;
       gap: 14px;
       position: relative;
@@ -45,7 +45,7 @@
       border-radius: 50%;
       object-fit: cover;
       border: 2px solid #facc15;
-      background-color: #334155; /* si vede se manca l'immagine */
+      background-color: #334155;
     }
 
     .icon-btn {
@@ -53,6 +53,7 @@
       border: none;
       color: #e2e8f0;
       font-size: 18px;
+      line-height: 1;
       cursor: pointer;
       padding: 4px;
     }
@@ -63,7 +64,7 @@
 
     /* Pop-up delle notifiche */
     .notif-popup {
-      display: none; /* nascosto di default */
+      display: none;
       position: absolute;
       top: 46px;
       right: 24px;
@@ -75,7 +76,7 @@
     }
 
     .notif-popup.open {
-      display: block; /* mostrato con JavaScript */
+      display: block;
     }
 
     .notif-header {
@@ -97,7 +98,7 @@
     /* 2. Fascia blu dietro ai pulsanti principali */
     .blue-banner {
       background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
-      padding: 28px 24px 0 24px; /* lascia spazio blu sopra i tasti */
+      padding: 28px 24px 0 24px;
     }
 
     .nav-tabs {
@@ -111,7 +112,7 @@
       background-color: transparent;
       color: #ffffff;
       border: none;
-      padding: 14px 24px; /* aumentato lo spessore */
+      padding: 14px 24px;
       font-size: 14px;
       font-weight: bold;
       text-transform: uppercase;
@@ -229,15 +230,15 @@
 </head>
 <body>
 
-  <!-- Barra in alto con profilo, notifiche e ingranaggio -->
+  <!-- Barra in alto con profilo, notifiche e ingranaggio (simboli Unicode) -->
   <div class="account-bar">
     <a href="account.html" class="account-link" title="Vai al profilo">
       <span>Account</span>
       <img src="withoutprofile.png" alt="Profilo" class="pfp">
     </a>
 
-    <button class="icon-btn" id="notifBtn" title="Notifiche" aria-label="Notifiche">🔔</button>
-    <button class="icon-btn" id="settingsBtn" title="Impostazioni" aria-label="Impostazioni">⚙️</button>
+    <button class="icon-btn" id="notifBtn" title="Notifiche" aria-label="Notifiche">&#128276;&#xFE0E;</button>
+    <button class="icon-btn" id="settingsBtn" title="Impostazioni" aria-label="Impostazioni">&#9881;&#xFE0E;</button>
 
     <!-- Pop-up notifiche -->
     <div class="notif-popup" id="notifPopup">
@@ -317,7 +318,7 @@
     </section>
   </main>
 
-  <!-- Piccolo script per aprire/chiudere il pop-up delle notifiche -->
+  <!-- Script per aprire/chiudere il pop-up delle notifiche -->
   <script>
     const notifBtn = document.getElementById('notifBtn');
     const notifPopup = document.getElementById('notifPopup');
