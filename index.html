@@ -1,29 +1,103 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KoGaMa Archive — Home</title>
-  <link rel="icon" type="image/png" href="kogamaarchive.png">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KoGaMa Archive — Pages</title>
+  <link rel="icon" type="image/png" href="kogamaarchive.png" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    :root {
+      --bg-page: #425263;
+      --bg-image: none;
+      --bg-size: cover;
+      --bg-position: center;
+      --bg-attachment: scroll;
+      --topbar-bg: #0b0e12;
+      --topbar-text: #ffffff;
+      --banner-bg: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+      --banner-text: #ffffff;
+      --subbar-bg: #0b0e12;
+      --subbar-text: #cbd5e1;
+      --card-bg: #263240;
+      --card-border: #0b0e12;
+      --text-main: #ffffff;
+      --text-muted: #cbd5e1;
+      --accent: #0077d6;
+      --accent-hover: #0284c7;
+      --accent-text: #ffffff;
+      --tab-active-bg: #ffffff;
+      --tab-active-text: #11171f;
+    }
+
+    /* MODALITÀ 3: NERA E ARANCIONE (stessa struttura della 1) */
+    body[data-theme-mode="3"] {
+      --bg-page: #090b0e;
+      --bg-image: none;
+      --topbar-bg: #050709;
+      --topbar-text: #ffffff;
+      --banner-bg: linear-gradient(180deg, #181c22 0%, #0f1216 100%);
+      --banner-text: #ffffff;
+      --subbar-bg: #11151b;
+      --subbar-text: #e2e8f0;
+      --card-bg: #14181f;
+      --card-border: #272e3a;
+      --text-main: #ffffff;
+      --text-muted: #cbd5e1;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --accent-text: #0b0e12;
+      --tab-active-bg: #f97316;
+      --tab-active-text: #0b0e12;
+    }
+
+    /* MODALITÀ 2: STILE KOGAMA CLASSICO (immagine.jpg) */
+    body[data-theme-mode="2"] {
+      --bg-page: #38bdf8;
+      --bg-image: url("kogama-bg-2012.jpg");
+      --bg-size: cover;
+      --bg-position: center top;
+      --bg-attachment: fixed;
+      --topbar-bg: #0c0e12;
+      --topbar-text: #ffffff;
+      --banner-bg: linear-gradient(180deg, #1b1f26 0%, #111419 100%);
+      --banner-text: #ffffff;
+      --subbar-bg: #191d24;
+      --subbar-text: #cbd5e1;
+      --card-bg: #20252e;
+      --card-border: #0c0e12;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-text: #ffffff;
+      --tab-active-bg: #2b313d;
+      --tab-active-text: #ffffff;
+    }
+
     body {
       font-family: Arial, Helvetica, sans-serif;
-      background-color: #425263;
-      color: #ffffff;
+      background-color: var(--bg-page);
+      background-image: var(--bg-image);
+      background-size: var(--bg-size);
+      background-position: var(--bg-position);
+      background-attachment: var(--bg-attachment);
+      color: var(--text-main);
       min-height: 100vh;
     }
 
+    /* Barra account in alto */
     .account-bar {
-      background-color: #0b0e12;
-      height: 44px;
-      padding: 0 24px;
+      background-color: var(--topbar-bg);
+      color: var(--topbar-text);
+      min-height: 44px;
+      padding: 6px 24px;
       display: flex;
       justify-content: flex-end;
       align-items: center;
-      gap: 14px;
-      position: relative;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .account-link {
@@ -31,7 +105,7 @@
       align-items: center;
       gap: 8px;
       text-decoration: none;
-      color: #ffffff;
+      color: var(--topbar-text);
       font-size: 13px;
       font-weight: bold;
     }
@@ -45,33 +119,6 @@
       background-color: #334155;
     }
 
-    .icon-btn {
-      background: none;
-      border: none;
-      color: #e2e8f0;
-      font-size: 18px;
-      line-height: 1;
-      cursor: pointer;
-      padding: 4px;
-    }
-
-    .icon-btn:hover { color: #ffffff; }
-
-    .mail-btn {
-      display: none;
-      background-color: #dc2626;
-      color: #ffffff;
-      border: none;
-      padding: 5px 10px;
-      font-size: 11px;
-      font-weight: bold;
-      text-transform: uppercase;
-      border-radius: 2px;
-      cursor: pointer;
-    }
-
-    .mail-btn:hover { background-color: #b91c1c; }
-
     .mod-badge {
       display: none;
       background-color: #facc15;
@@ -82,40 +129,94 @@
       border-radius: 2px;
     }
 
-    .notif-popup {
-      display: none;
-      position: absolute;
-      top: 46px;
-      right: 24px;
-      width: 280px;
-      background-color: #18202c;
-      border: 1px solid #334155;
+    .settings-btn {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border: none;
       border-radius: 2px;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
-      z-index: 100;
-    }
-
-    .notif-popup.open { display: block; }
-
-    .notif-header {
-      background-color: #11171f;
-      padding: 8px 12px;
+      padding: 7px 12px;
       font-size: 12px;
       font-weight: bold;
       text-transform: uppercase;
-      border-bottom: 1px solid #334155;
+      cursor: pointer;
     }
 
-    .notif-item {
-      padding: 10px 12px;
-      font-size: 12px;
-      color: #cbd5e1;
-      border-bottom: 1px solid #263240;
+    .settings-btn:hover {
+      background-color: var(--accent-hover);
     }
 
+    /* Wrapper centrato usato in Mode 2 (in Mode 1 e 3 resta a larghezza piena) */
+    .site-shell {
+      width: 100%;
+    }
+
+    body[data-theme-mode="2"] .site-shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+      border-left: 2px solid #0c0e12;
+      border-right: 2px solid #0c0e12;
+      background-color: rgba(16, 19, 24, 0.94);
+    }
+
+    /* Banner superiore */
     .blue-banner {
-      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
-      padding: 28px 24px 0 24px;
+      background: var(--banner-bg);
+      color: var(--banner-text);
+      padding: 18px 24px 0 24px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.35);
+    }
+
+    .brand-row {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 14px;
+    }
+
+    body[data-theme-mode="2"] .brand-row {
+      display: flex;
+    }
+
+    .classic-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 0 2px 0 #000000;
+    }
+
+    .classic-logo img {
+      height: 38px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .classic-quick-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .classic-quick-btn {
+      background-color: #262c36;
+      color: #ffffff;
+      border: 1px solid #3f4856;
+      border-radius: 2px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .classic-quick-btn:hover {
+      background-color: #323a47;
     }
 
     .nav-tabs {
@@ -127,53 +228,48 @@
 
     .nav-tabs button {
       background-color: transparent;
-      color: #ffffff;
+      color: var(--banner-text);
       border: none;
-      padding: 14px 24px;
-      font-size: 14px;
+      padding: 13px 22px;
+      font-size: 13px;
       font-weight: bold;
       text-transform: uppercase;
       cursor: pointer;
       border-radius: 2px 2px 0 0;
     }
 
-    .nav-tabs button:hover { background-color: rgba(255, 255, 255, 0.15); }
-    .nav-tabs button.active { background-color: #ffffff; color: #11171f; }
+    .nav-tabs button:hover {
+      background-color: rgba(255, 255, 255, 0.12);
+    }
 
+    .nav-tabs button.active {
+      background-color: var(--tab-active-bg);
+      color: var(--tab-active-text);
+    }
+
+    /* Sottobarra ricerca / filtri */
     .sub-bar {
-      background-color: #0b0e12;
-      padding: 0 24px;
-      min-height: 52px;
+      background-color: var(--subbar-bg);
+      color: var(--subbar-text);
+      padding: 10px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
+      gap: 12px;
       flex-wrap: wrap;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .filters {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .sub-bar-left {
       font-size: 12px;
       font-weight: bold;
       text-transform: uppercase;
+      letter-spacing: 0.4px;
     }
 
-    .filters span {
-      color: #cbd5e1;
-      cursor: pointer;
-      padding: 16px 14px;
-    }
-
-    .filters span.active-filter {
-      background-color: #0077d6;
-      color: #ffffff;
-    }
-
-    .search-box input {
+    .search-input {
       padding: 8px 12px;
-      border: none;
+      border: 1px solid #334155;
       border-radius: 2px;
       background-color: #ffffff;
       color: #11171f;
@@ -181,455 +277,338 @@
       width: 240px;
     }
 
-    .container {
-      max-width: 1200px;
-      margin: 26px auto;
-      padding: 0 20px;
+    /* Layout principale: in Mode 1 e 3 è colonna unica; in Mode 2 ha box centrale post + lato vuoto */
+    .main-container {
+      max-width: 1120px;
+      margin: 24px auto;
+      padding: 0 20px 32px 20px;
     }
 
-    .grid {
+    .content-layout {
+      display: block;
+    }
+
+    body[data-theme-mode="2"] .content-layout {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: 1fr 240px;
       gap: 18px;
+      align-items: start;
     }
 
-    .card {
-      background-color: #263240;
-      border: 2px solid #334155;
+    .center-posts-box {
+      background-color: var(--card-bg);
+      border: 2px solid var(--card-border);
       border-radius: 2px;
-      padding: 8px;
-      cursor: pointer;
-      position: relative;
+      padding: 18px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
     }
 
-    .card:hover { border-color: #0077d6; }
-
-    .card.is-deleted {
-      border-color: #ef4444;
-      opacity: 0.78;
-    }
-
-    .deleted-tag {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      background-color: #dc2626;
-      color: #ffffff;
-      font-size: 10px;
-      font-weight: bold;
-      padding: 2px 6px;
-      text-transform: uppercase;
-    }
-
-    .thumb {
-      width: 100%;
-      height: 130px;
-      background-color: #8a8f96;
+    .box-header {
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      justify-content: center;
-      color: #1e293b;
-      font-size: 12px;
-      font-weight: bold;
-      margin-bottom: 8px;
-      overflow: hidden;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
     }
 
-    .thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .card-title {
-      font-size: 12px;
-      font-weight: bold;
+    .box-header h1 {
+      font-size: 17px;
       text-transform: uppercase;
-      color: #ffffff;
-      white-space: nowrap;
+    }
+
+    .posts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .post-card {
+      background-color: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 2px;
       overflow: hidden;
-      text-overflow: ellipsis;
+      display: flex;
+      flex-direction: column;
     }
 
-    .empty-msg {
-      color: #cbd5e1;
-      font-size: 14px;
-      padding: 20px 0;
+    .post-cover {
+      width: 100%;
+      height: 135px;
+      object-fit: cover;
+      background-color: #0f172a;
+      display: block;
     }
 
-    .modal-overlay {
+    .post-body-wrap {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .post-title {
+      font-size: 15px;
+      font-weight: bold;
+      color: var(--text-main);
+    }
+
+    .post-excerpt {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .post-meta {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Colonna laterale destra: nascosta in Mode 1 e 3, presente ma vuota in Mode 2 */
+    .right-sidebar {
+      display: none;
+    }
+
+    body[data-theme-mode="2"] .right-sidebar {
+      display: block;
+      min-height: 360px;
+      background-color: rgba(15, 18, 23, 0.72);
+      border: 2px solid #0c0e12;
+      border-radius: 2px;
+      padding: 14px;
+    }
+
+    /* Modale Impostazioni */
+    .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
       background-color: rgba(0, 0, 0, 0.72);
-      z-index: 200;
-      overflow-y: auto;
-      padding: 28px 16px;
+      z-index: 999;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
     }
 
-    .modal-overlay.open { display: block; }
+    .modal-backdrop.open {
+      display: flex;
+    }
 
-    .post-modal {
-      max-width: 780px;
-      margin: 0 auto;
-      background-color: #2c3947;
-      border: 2px solid #0b0e12;
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background-color: #161b22;
+      color: #ffffff;
+      border: 2px solid #30363d;
       border-radius: 2px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
     }
 
-    .modal-header {
+    .modal-head {
       background-color: #0b0e12;
-      padding: 12px 18px;
+      padding: 14px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 2px solid #0077d6;
+      border-bottom: 1px solid #262c36;
     }
 
-    .modal-header h2 {
-      font-size: 16px;
+    .modal-head h2 {
+      font-size: 15px;
       text-transform: uppercase;
     }
 
-    .close-btn {
-      background: #334155;
-      color: #ffffff;
+    .close-modal-btn {
+      background: transparent;
       border: none;
-      padding: 6px 12px;
-      font-size: 12px;
+      color: #cbd5e1;
+      font-size: 18px;
       font-weight: bold;
       cursor: pointer;
-      border-radius: 2px;
     }
 
-    .close-btn:hover { background: #475569; }
-
-    .modal-body { padding: 20px; }
-
-    .post-cover {
-      width: 100%;
-      max-height: 360px;
-      object-fit: cover;
-      background-color: #8a8f96;
-      margin-bottom: 14px;
-      display: block;
-    }
-
-    .post-meta {
-      font-size: 12px;
-      color: #94a3b8;
-      margin-bottom: 12px;
-    }
-
-    .post-text {
-      font-size: 14px;
-      line-height: 1.6;
-      color: #f1f5f9;
-      white-space: pre-wrap;
-      margin-bottom: 18px;
-    }
-
-    .post-actions {
+    .modal-body {
+      padding: 18px;
       display: flex;
+      flex-direction: column;
       gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 22px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid #3f4f61;
     }
 
-    .action-btn {
-      background-color: #0077d6;
+    .mode-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      background-color: #1f2630;
+      border: 2px solid #30363d;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    .mode-option.selected {
+      border-color: var(--accent);
+      background-color: #252e3b;
+    }
+
+    .mode-option strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 3px;
+    }
+
+    .mode-option span {
+      display: block;
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.35;
+    }
+
+    .modal-foot {
+      padding: 12px 18px;
+      background-color: #0b0e12;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      background-color: #334155;
       color: #ffffff;
       border: none;
+      border-radius: 2px;
       padding: 8px 14px;
       font-size: 12px;
       font-weight: bold;
       text-transform: uppercase;
       cursor: pointer;
-      border-radius: 2px;
     }
 
-    .action-btn:hover { background-color: #0284c7; }
-    .action-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .action-btn.danger { background-color: #dc2626; }
-    .action-btn.danger:hover { background-color: #b91c1c; }
-    .action-btn.secondary { background-color: #475569; }
-
-    .reply-banner {
-      display: none;
-      background-color: #18202c;
-      border-left: 3px solid #0ea5e9;
-      padding: 7px 10px;
-      margin-bottom: 8px;
-      font-size: 12px;
-      color: #e2e8f0;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .reply-banner.open { display: flex; }
-
-    .reply-cancel-btn {
-      background: #334155;
-      color: #ffffff;
+    .btn-primary {
+      background-color: var(--accent);
+      color: var(--accent-text);
       border: none;
-      padding: 3px 8px;
-      font-size: 11px;
-      font-weight: bold;
-      cursor: pointer;
       border-radius: 2px;
-    }
-
-    .comments-section textarea {
-      width: 100%;
-      min-height: 70px;
-      padding: 10px 12px;
-      border: 1px solid #334155;
-      border-radius: 2px;
-      background-color: #ffffff;
-      color: #11171f;
-      font-size: 14px;
-      font-family: inherit;
-      margin-bottom: 8px;
-      resize: vertical;
-    }
-
-    .comment-list {
-      margin-top: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .comment-thread {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .comment-replies {
-      margin-left: 62px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .comment-replies .comment-avatar {
-      width: 36px;
-      height: 36px;
-    }
-
-    .comment-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-    }
-
-    .comment-avatar {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      border: 2px solid #cbd5e1;
-      object-fit: cover;
-      background-color: #334155;
-      flex-shrink: 0;
-    }
-
-    .comment-bubble {
-      position: relative;
-      flex: 1;
-      background-color: #c8d1d9;
-      color: #11171f;
-      padding: 10px 14px;
-      font-size: 14px;
-      line-height: 1.4;
-      border-radius: 2px;
-    }
-
-    .comment-bubble::before {
-      content: "";
-      position: absolute;
-      left: -8px;
-      top: 12px;
-      width: 0;
-      height: 0;
-      border-top: 7px solid transparent;
-      border-bottom: 7px solid transparent;
-      border-right: 8px solid #c8d1d9;
-    }
-
-    .comment-bubble.flagged-mod {
-      background-color: #fee2e2;
-      border: 2px solid #dc2626;
-    }
-
-    .comment-bubble.flagged-mod::before {
-      border-right-color: #dc2626;
-    }
-
-    .comment-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 4px;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .comment-author {
-      font-weight: bold;
-      color: #1e293b;
-    }
-
-    .comment-time {
-      font-weight: normal;
-      color: #64748b;
+      padding: 8px 16px;
       font-size: 12px;
-      margin-left: 6px;
-    }
-
-    .comment-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .comment-action-btn {
-      background: none;
-      border: none;
-      color: #475569;
-      font-size: 11px;
       font-weight: bold;
       text-transform: uppercase;
       cursor: pointer;
     }
 
-    .comment-action-btn:hover { color: #0284c7; }
-    .comment-action-btn.delete-btn:hover,
-    .comment-report-btn:hover { color: #dc2626; }
-
-    .comment-report-btn {
-      background: none;
-      border: none;
-      color: #64748b;
-      font-size: 11px;
-      font-weight: bold;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-
-    .mod-flag-note {
-      margin-top: 6px;
-      font-size: 11px;
-      color: #991b1b;
-      font-weight: bold;
-    }
-
-    .mail-item {
-      background-color: #18202c;
-      border-left: 4px solid #dc2626;
-      padding: 12px;
-      margin-bottom: 10px;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    @media (max-width: 800px) {
-      .grid { grid-template-columns: repeat(2, 1fr); }
+    @media (max-width: 820px) {
+      body[data-theme-mode="2"] .content-layout {
+        grid-template-columns: 1fr;
+      }
+      .search-input {
+        width: 100%;
+      }
     }
   </style>
 </head>
 <body>
 
   <div class="account-bar">
-    <button class="mail-btn" id="mailBtn" title="Reports Mail">MAIL (0)</button>
-
+    <button type="button" class="settings-btn" id="openSettingsBtn">Settings</button>
     <a href="account.html" class="account-link" title="Go to profile">
       <span class="mod-badge" id="modBadge">MOD</span>
       <span id="navUsername">Account</span>
-      <img src="withoutprofile.png" alt="Profile" class="pfp" id="navPfp">
+      <img src="withoutprofile.png" alt="Profile" class="pfp" id="navPfp" />
     </a>
-
-    <button class="icon-btn" id="notifBtn" title="Notifications" aria-label="Notifications">&#128276;&#xFE0E;</button>
-    <button class="icon-btn" id="settingsBtn" title="Settings" aria-label="Settings">&#9881;&#xFE0E;</button>
-
-    <div class="notif-popup" id="notifPopup">
-      <div class="notif-header">Notifications</div>
-      <div id="notifDynamicList">
-        <div class="notif-item">Welcome to KoGaMa Archive!</div>
-      </div>
-    </div>
   </div>
 
-  <header class="blue-banner">
-    <nav>
-      <ul class="nav-tabs">
-        <li><button class="active" id="tabPages">PAGES</button></li>
-        <li><button id="tabCreate">CREATE</button></li>
-        <li><button id="tabMarketplace">MARKETPLACE</button></li>
-        <li><button id="tabNews">NEWS</button></li>
-      </ul>
-    </nav>
-  </header>
-
-  <div class="sub-bar">
-    <div class="filters">
-      <span class="active-filter" id="filterAll">ALL PAGES</span>
-      <span id="filterDeleted" style="display:none; color:#fca5a5;">DELETED (MOD)</span>
-    </div>
-    <div class="search-box">
-      <input type="text" id="searchInput" placeholder="Search pages..." aria-label="Search pages">
-    </div>
-  </div>
-
-  <main class="container">
-    <section class="grid" id="postsGrid">
-      <div class="empty-msg">Loading archive pages...</div>
-    </section>
-  </main>
-
-  <div class="modal-overlay" id="postModalOverlay">
-    <div class="post-modal">
-      <div class="modal-header">
-        <h2 id="modalTitle">Post Title</h2>
-        <button class="close-btn" id="closePostModal">CLOSE</button>
-      </div>
-      <div class="modal-body">
-        <img id="modalCover" class="post-cover" alt="Cover" style="display:none;">
-        <div class="post-meta" id="modalMeta"></div>
-        <div class="post-text" id="modalBody"></div>
-
-        <div class="post-actions">
-          <button class="action-btn" id="likeBtn">&#9829;&#xFE0E; LIKE (0)</button>
-          <button class="action-btn secondary" id="reportPostBtn">REPORT POST</button>
-          <button class="action-btn danger" id="deletePostBtn" style="display:none;">DELETE</button>
-          <button class="action-btn danger" id="purgePostBtn" style="display:none;">DISCARD FOREVER</button>
+  <div class="site-shell">
+    <header class="blue-banner">
+      <div class="brand-row">
+        <div class="classic-logo">
+          <img src="kogamaarchive.png" alt="KoGaMa Archive" />
+          <span>KoGaMa Archive</span>
         </div>
+        <div class="classic-quick-actions">
+          <button type="button" class="classic-quick-btn" onclick="location.href='create.html'">Create Page</button>
+          <button type="button" class="classic-quick-btn" onclick="location.href='account.html'">Profile</button>
+        </div>
+      </div>
 
-        <div class="comments-section">
-          <div class="reply-banner" id="replyBanner">
-            <span id="replyBannerText">Replying to...</span>
-            <button type="button" class="reply-cancel-btn" id="cancelReplyBtn">CANCEL</button>
+      <nav>
+        <ul class="nav-tabs">
+          <li><button type="button" class="active" id="tabPages">PAGES</button></li>
+          <li><button type="button" id="tabCreate">CREATE</button></li>
+          <li><button type="button" id="tabMarketplace">MARKETPLACE</button></li>
+          <li><button type="button" id="tabNews">NEWS</button></li>
+        </ul>
+      </nav>
+    </header>
+
+    <div class="sub-bar">
+      <span class="sub-bar-left" id="modeLabel">Archive Pages</span>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search pages..." />
+    </div>
+
+    <main class="main-container">
+      <div class="content-layout">
+        <section class="center-posts-box">
+          <div class="box-header">
+            <h1>Archive Pages</h1>
+            <span id="postsCounter" style="font-size:12px; color:var(--text-muted);">0 posts</span>
           </div>
-          <textarea id="commentInput" placeholder="Write a comment..."></textarea>
-          <button class="action-btn" id="sendCommentBtn">POST COMMENT</button>
-          <div class="comment-list" id="commentList"></div>
-        </div>
+          <div class="posts-grid" id="postsGrid">
+            <div style="font-size:13px; color:var(--text-muted);">Loading pages...</div>
+          </div>
+        </section>
+
+        <!-- Lato in Modalità 2: intenzionalmente vuoto al momento -->
+        <aside class="right-sidebar" id="rightSidebar" aria-label="Sidebar"></aside>
       </div>
-    </div>
+    </main>
   </div>
 
-  <div class="modal-overlay" id="mailModalOverlay">
-    <div class="post-modal">
-      <div class="modal-header">
-        <h2>Moderator Mail — Reports</h2>
-        <button class="close-btn" id="closeMailModal">CLOSE</button>
+  <!-- Modale Impostazioni -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="settingsTitle">Settings — Appearance Mode</h2>
+        <button type="button" class="close-modal-btn" id="closeSettingsBtn" aria-label="Close">&times;</button>
       </div>
-      <div class="modal-body" id="mailList">
-        <div class="empty-msg">No reports yet.</div>
+
+      <div class="modal-body">
+        <label class="mode-option" data-mode-choice="1">
+          <input type="radio" name="themeModeRadio" value="1" />
+          <div>
+            <strong>Mode 1 — Default</strong>
+            <span>Current archive layout and colors.</span>
+          </div>
+        </label>
+
+        <label class="mode-option" data-mode-choice="2">
+          <input type="radio" name="themeModeRadio" value="2" />
+          <div>
+            <strong>Mode 2 — Classic 2012</strong>
+            <span>Classic layout with posts in the center box and an empty right column for now.</span>
+          </div>
+        </label>
+
+        <label class="mode-option" data-mode-choice="3">
+          <input type="radio" name="themeModeRadio" value="3" />
+          <div>
+            <strong>Mode 3 — Black &amp; Orange</strong>
+            <span>Same layout as Mode 1 with black surfaces and orange buttons.</span>
+          </div>
+        </label>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" id="cancelSettingsBtn">Cancel</button>
+        <button type="button" class="btn-primary" id="saveSettingsBtn">Save Mode</button>
       </div>
     </div>
   </div>
@@ -641,17 +620,10 @@
       getFirestore,
       collection,
       query,
-      where,
       orderBy,
       getDocs,
       getDoc,
-      doc,
-      addDoc,
-      updateDoc,
-      deleteDoc,
-      arrayUnion,
-      arrayRemove,
-      serverTimestamp
+      doc
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -665,47 +637,80 @@
     };
 
     const MOD_UID = "jVKd4Kdc7iS0ZUMCN1WVxCEQknE2";
+    const THEME_STORAGE_KEY = "kogamaArchiveThemeMode";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    let currentUser = null;
-    let currentUserAvatar = "withoutprofile.png";
-    let isMod = false;
-    let allPosts = [];
-    let showDeletedOnly = false;
-    let activePost = null;
-    let replyingTo = null;
+    function getSavedThemeMode() {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      return (saved === "1" || saved === "2" || saved === "3") ? saved : "1";
+    }
 
-    const postsGrid = document.getElementById("postsGrid");
-    const searchInput = document.getElementById("searchInput");
-    const navUsername = document.getElementById("navUsername");
-    const navPfp = document.getElementById("navPfp");
-    const modBadge = document.getElementById("modBadge");
-    const mailBtn = document.getElementById("mailBtn");
-    const filterAll = document.getElementById("filterAll");
-    const filterDeleted = document.getElementById("filterDeleted");
-    const notifDynamicList = document.getElementById("notifDynamicList");
+    function applyThemeMode(mode) {
+      const valid = (mode === "1" || mode === "2" || mode === "3") ? mode : "1";
+      document.body.dataset.themeMode = valid;
+      localStorage.setItem(THEME_STORAGE_KEY, valid);
 
-    const postModalOverlay = document.getElementById("postModalOverlay");
-    const modalTitle = document.getElementById("modalTitle");
-    const modalCover = document.getElementById("modalCover");
-    const modalMeta = document.getElementById("modalMeta");
-    const modalBody = document.getElementById("modalBody");
-    const likeBtn = document.getElementById("likeBtn");
-    const reportPostBtn = document.getElementById("reportPostBtn");
-    const deletePostBtn = document.getElementById("deletePostBtn");
-    const purgePostBtn = document.getElementById("purgePostBtn");
-    const commentInput = document.getElementById("commentInput");
-    const sendCommentBtn = document.getElementById("sendCommentBtn");
-    const commentList = document.getElementById("commentList");
-    const replyBanner = document.getElementById("replyBanner");
-    const replyBannerText = document.getElementById("replyBannerText");
-    const cancelReplyBtn = document.getElementById("cancelReplyBtn");
+      const modeLabel = document.getElementById("modeLabel");
+      if (valid === "2") {
+        modeLabel.textContent = "Archive Pages — Classic 2012";
+      } else if (valid === "3") {
+        modeLabel.textContent = "Archive Pages — Black & Orange";
+      } else {
+        modeLabel.textContent = "Archive Pages";
+      }
+    }
 
-    document.getElementById("notifBtn").addEventListener("click", () => {
-      document.getElementById("notifPopup").classList.toggle("open");
+    let pendingMode = getSavedThemeMode();
+    applyThemeMode(pendingMode);
+
+    const settingsModal = document.getElementById("settingsModal");
+    const openSettingsBtn = document.getElementById("openSettingsBtn");
+    const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+    const cancelSettingsBtn = document.getElementById("cancelSettingsBtn");
+    const saveSettingsBtn = document.getElementById("saveSettingsBtn");
+
+    function syncModalSelection(mode) {
+      pendingMode = mode;
+      document.querySelectorAll(".mode-option").forEach((opt) => {
+        const val = opt.dataset.modeChoice;
+        const radio = opt.querySelector('input[type="radio"]');
+        const isSelected = val === mode;
+        opt.classList.toggle("selected", isSelected);
+        if (radio) radio.checked = isSelected;
+      });
+    }
+
+    openSettingsBtn.addEventListener("click", () => {
+      syncModalSelection(getSavedThemeMode());
+      settingsModal.classList.add("open");
+    });
+
+    function closeSettings() {
+      settingsModal.classList.remove("open");
+    }
+
+    closeSettingsBtn.addEventListener("click", closeSettings);
+    cancelSettingsBtn.addEventListener("click", closeSettings);
+    settingsModal.addEventListener("click", (e) => {
+      if (e.target === settingsModal) closeSettings();
+    });
+
+    document.querySelectorAll(".mode-option").forEach((opt) => {
+      opt.addEventListener("click", () => {
+        syncModalSelection(opt.dataset.modeChoice);
+      });
+    });
+
+    saveSettingsBtn.addEventListener("click", () => {
+      applyThemeMode(pendingMode);
+      closeSettings();
+    });
+
+    document.getElementById("tabPages").addEventListener("click", () => {
+      window.location.href = "index.html";
     });
     document.getElementById("tabCreate").addEventListener("click", () => {
       window.location.href = "create.html";
@@ -716,395 +721,84 @@
     document.getElementById("tabNews").addEventListener("click", () => {
       window.location.href = "news.html";
     });
-    document.getElementById("closePostModal").addEventListener("click", () => {
-      postModalOverlay.classList.remove("open");
-      setReplyingTo(null);
-      activePost = null;
-    });
-    document.getElementById("closeMailModal").addEventListener("click", () => {
-      document.getElementById("mailModalOverlay").classList.remove("open");
-    });
 
-    filterAll.addEventListener("click", () => {
-      showDeletedOnly = false;
-      filterAll.classList.add("active-filter");
-      filterDeleted.classList.remove("active-filter");
-      renderGrid();
-    });
+    const navUsername = document.getElementById("navUsername");
+    const navPfp = document.getElementById("navPfp");
+    const modBadge = document.getElementById("modBadge");
+    const postsGrid = document.getElementById("postsGrid");
+    const postsCounter = document.getElementById("postsCounter");
+    const searchInput = document.getElementById("searchInput");
 
-    filterDeleted.addEventListener("click", () => {
-      showDeletedOnly = true;
-      filterDeleted.classList.add("active-filter");
-      filterAll.classList.remove("active-filter");
-      renderGrid();
-    });
-
-    searchInput.addEventListener("input", renderGrid);
-
-    function setReplyingTo(commentObj) {
-      if (!commentObj) {
-        replyingTo = null;
-        replyBanner.classList.remove("open");
-        commentInput.placeholder = "Write a comment...";
-        return;
-      }
-      replyingTo = { id: commentObj.id, authorName: commentObj.authorName || "Player" };
-      replyBannerText.textContent = `Replying to ${replyingTo.authorName}...`;
-      replyBanner.classList.add("open");
-      commentInput.placeholder = `Write a reply to ${replyingTo.authorName}...`;
-      commentInput.focus();
-    }
-
-    cancelReplyBtn.addEventListener("click", () => setReplyingTo(null));
-
-    async function loadUserNotifications(uid) {
-      if (!uid) {
-        notifDynamicList.innerHTML = `<div class="notif-item">Welcome to KoGaMa Archive!</div>`;
-        return;
-      }
-      try {
-        const q = query(collection(db, "notifications"), where("targetUid", "==", uid));
-        const snap = await getDocs(q);
-        if (snap.empty) {
-          notifDynamicList.innerHTML = `<div class="notif-item">No new notifications.</div>`;
-          return;
-        }
-        const items = snap.docs.map((d) => d.data());
-        notifDynamicList.innerHTML = items.map((n) => `
-          <div class="notif-item">${escapeHtml(n.message || "")}</div>
-        `).join("");
-      } catch {
-        notifDynamicList.innerHTML = `<div class="notif-item">Welcome to KoGaMa Archive!</div>`;
-      }
-    }
+    let allPages = [];
 
     onAuthStateChanged(auth, async (user) => {
-      currentUser = user;
-      isMod = !!(user && user.uid === MOD_UID);
+      const isMod = !!(user && user.uid === MOD_UID);
+      modBadge.style.display = isMod ? "inline-block" : "none";
 
       if (user) {
         let avatarUrl = "withoutprofile.png";
         try {
-          const uSnap = await getDoc(doc(db, "users", user.uid));
-          if (uSnap.exists() && uSnap.data().avatar) avatarUrl = uSnap.data().avatar;
+          const snap = await getDoc(doc(db, "users", user.uid));
+          if (snap.exists() && snap.data().avatar) avatarUrl = snap.data().avatar;
         } catch {}
         const localSaved = JSON.parse(localStorage.getItem("kogamaArchiveProfile") || "null");
         if (avatarUrl === "withoutprofile.png" && localSaved && localSaved.uid === user.uid && localSaved.avatar) {
           avatarUrl = localSaved.avatar;
         }
-        currentUserAvatar = avatarUrl;
         navPfp.src = avatarUrl;
         navUsername.textContent = user.displayName || "Account";
-        await loadUserNotifications(user.uid);
       } else {
-        currentUserAvatar = "withoutprofile.png";
         navPfp.src = "withoutprofile.png";
         navUsername.textContent = "Account";
-        await loadUserNotifications(null);
-      }
-
-      modBadge.style.display = isMod ? "inline-block" : "none";
-      mailBtn.style.display = isMod ? "inline-block" : "none";
-      filterDeleted.style.display = isMod ? "inline-block" : "none";
-
-      await loadPosts();
-      if (isMod) await loadReportsCount();
-
-      const openId = new URLSearchParams(window.location.search).get("open");
-      if (openId) {
-        const found = allPosts.find((p) => p.id === openId);
-        if (found) openPost(found);
       }
     });
 
-    async function loadPosts() {
+    async function loadPages() {
       try {
         const q = query(collection(db, "pages"), orderBy("createdAt", "desc"));
         const snap = await getDocs(q);
-        allPosts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        renderGrid();
+        allPages = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .filter((p) => !p.deleted);
+        renderPages();
       } catch (err) {
-        postsGrid.innerHTML = `<div class="empty-msg">Error loading pages: ${err.message}</div>`;
+        postsGrid.innerHTML = `<div style="font-size:13px; color:#fca5a5;">Error loading pages: ${escapeHtml(err.message)}</div>`;
       }
     }
 
-    function renderGrid() {
+    function renderPages() {
       const term = searchInput.value.trim().toLowerCase();
-      const filtered = allPosts.filter((p) => {
-        if (showDeletedOnly) {
-          if (!p.deleted) return false;
-        } else {
-          if (p.deleted) return false;
-        }
-        return !term || (p.title || "").toLowerCase().includes(term);
+      const filtered = allPages.filter((p) => {
+        if (!term) return true;
+        return `${p.title || ""} ${p.body || ""} ${p.authorName || ""}`.toLowerCase().includes(term);
       });
 
+      postsCounter.textContent = `${filtered.length} ${filtered.length === 1 ? "post" : "posts"}`;
+
       if (filtered.length === 0) {
-        postsGrid.innerHTML = `<div class="empty-msg">${showDeletedOnly ? "No deleted posts." : "No archive pages yet. Click CREATE to publish one!"}</div>`;
+        postsGrid.innerHTML = `<div style="font-size:13px; color:var(--text-muted);">No archive pages found.</div>`;
         return;
       }
 
       postsGrid.innerHTML = "";
-      filtered.forEach((post) => {
+      filtered.forEach((p) => {
         const card = document.createElement("article");
-        card.className = "card" + (post.deleted ? " is-deleted" : "");
-
-        const imgHtml = post.coverImage
-          ? `<img src="${post.coverImage}" alt="Cover">`
-          : `<span>No cover</span>`;
-
+        card.className = "post-card";
+        const coverSrc = p.coverImage || "kogamaarchive.png";
         card.innerHTML = `
-          ${post.deleted ? '<span class="deleted-tag">DELETED</span>' : ""}
-          <div class="thumb">${imgHtml}</div>
-          <div class="card-title">${escapeHtml(post.title || "Untitled")}</div>
+          <img src="${escapeHtml(coverSrc)}" alt="${escapeHtml(p.title || "Page")}" class="post-cover" />
+          <div class="post-body-wrap">
+            <h2 class="post-title">${escapeHtml(p.title || "Untitled")}</h2>
+            <p class="post-excerpt">${escapeHtml(p.body || "")}</p>
+            <div class="post-meta">
+              <span>By ${escapeHtml(p.authorName || "Player")}</span>
+              <span>${formatTime(p.createdAt)}</span>
+            </div>
+          </div>
         `;
-        card.addEventListener("click", () => openPost(post));
         postsGrid.appendChild(card);
       });
     }
-
-    async function openPost(post) {
-      activePost = post;
-      setReplyingTo(null);
-      modalTitle.textContent = post.title || "Untitled";
-      modalBody.textContent = post.body || "";
-      modalMeta.textContent = `By ${post.authorName || "Player"}`;
-
-      if (post.coverImage) {
-        modalCover.src = post.coverImage;
-        modalCover.style.display = "block";
-      } else {
-        modalCover.style.display = "none";
-      }
-
-      updateLikeButton();
-
-      const canDelete = isMod || (currentUser && currentUser.uid === post.authorUid);
-      deletePostBtn.style.display = canDelete && !post.deleted ? "inline-block" : "none";
-      purgePostBtn.style.display = isMod ? "inline-block" : "none";
-
-      postModalOverlay.classList.add("open");
-      await loadComments(post.id);
-    }
-
-    function updateLikeButton() {
-      const likes = Array.isArray(activePost?.likes) ? activePost.likes : [];
-      const liked = currentUser && likes.includes(currentUser.uid);
-      likeBtn.innerHTML = `${liked ? "&#9829;&#xFE0E; LIKED" : "&#9825;&#xFE0E; LIKE"} (${likes.length})`;
-    }
-
-    likeBtn.addEventListener("click", async () => {
-      if (!currentUser || !activePost) {
-        alert("Please sign in on account.html to like posts.");
-        return;
-      }
-      const likes = Array.isArray(activePost.likes) ? activePost.likes : [];
-      const ref = doc(db, "pages", activePost.id);
-      if (likes.includes(currentUser.uid)) {
-        await updateDoc(ref, { likes: arrayRemove(currentUser.uid) });
-        activePost.likes = likes.filter((u) => u !== currentUser.uid);
-      } else {
-        await updateDoc(ref, { likes: arrayUnion(currentUser.uid) });
-        activePost.likes = [...likes, currentUser.uid];
-      }
-      updateLikeButton();
-    });
-
-    deletePostBtn.addEventListener("click", async () => {
-      if (!activePost || !confirm("Delete this post?")) return;
-      await updateDoc(doc(db, "pages", activePost.id), { deleted: true });
-      activePost.deleted = true;
-      postModalOverlay.classList.remove("open");
-      renderGrid();
-    });
-
-    purgePostBtn.addEventListener("click", async () => {
-      if (!isMod || !activePost || !confirm("Permanently discard this post?")) return;
-      await deleteDoc(doc(db, "pages", activePost.id));
-      allPosts = allPosts.filter((p) => p.id !== activePost.id);
-      postModalOverlay.classList.remove("open");
-      renderGrid();
-    });
-
-    reportPostBtn.addEventListener("click", async () => {
-      if (!activePost) return;
-      const reason = prompt("Why are you reporting this post? (Include trigger words if any):");
-      if (!reason) return;
-      await addDoc(collection(db, "reports"), {
-        type: "post",
-        postId: activePost.id,
-        postTitle: activePost.title || "",
-        reason,
-        reportedBy: currentUser ? (currentUser.displayName || currentUser.uid) : "Guest",
-        createdAt: serverTimestamp()
-      });
-      alert("Report sent to moderator.");
-      if (isMod) await loadReportsCount();
-    });
-
-    sendCommentBtn.addEventListener("click", async () => {
-      if (!currentUser || !activePost) {
-        alert("Please sign in on account.html to comment.");
-        return;
-      }
-      const text = commentInput.value.trim();
-      if (!text) return;
-
-      sendCommentBtn.disabled = true;
-      try {
-        await addDoc(collection(db, "pages", activePost.id, "comments"), {
-          text,
-          authorName: currentUser.displayName || "Player",
-          authorUid: currentUser.uid,
-          authorAvatar: currentUserAvatar,
-          parentId: replyingTo ? replyingTo.id : null,
-          flagged: false,
-          flagReason: "",
-          createdAt: serverTimestamp()
-        });
-        commentInput.value = "";
-        setReplyingTo(null);
-        await loadComments(activePost.id);
-      } catch (err) {
-        alert(`Error posting comment (${err.code}): ${err.message}`);
-      } finally {
-        sendCommentBtn.disabled = false;
-      }
-    });
-
-    function buildCommentRow(postId, c, isReply = false) {
-      const row = document.createElement("div");
-      row.className = "comment-row";
-      const showRed = isMod && c.flagged;
-      const canDeleteComment = !!(currentUser && (currentUser.uid === c.authorUid || isMod));
-      const avatarSrc = c.authorAvatar || "withoutprofile.png";
-
-      row.innerHTML = `
-        <img src="${avatarSrc}" alt="Avatar" class="comment-avatar">
-        <div class="comment-bubble ${showRed ? "flagged-mod" : ""}">
-          <div class="comment-head">
-            <div>
-              <span class="comment-author">${escapeHtml(c.authorName || "Player")}</span>
-              <span class="comment-time">${formatTime(c.createdAt)}</span>
-            </div>
-            <div class="comment-actions">
-              ${!isReply ? '<button type="button" class="comment-action-btn reply-btn">Reply</button>' : ""}
-              ${canDeleteComment ? '<button type="button" class="comment-action-btn delete-btn">Delete</button>' : ""}
-              <button type="button" class="comment-report-btn">Report</button>
-            </div>
-          </div>
-          <div>${escapeHtml(c.text || "")}</div>
-          ${showRed ? `<div class="mod-flag-note">REPORTED — Trigger/Reason: ${escapeHtml(c.flagReason || "Flagged")}</div>` : ""}
-        </div>
-      `;
-
-      const replyBtn = row.querySelector(".reply-btn");
-      if (replyBtn) {
-        replyBtn.addEventListener("click", () => setReplyingTo(c));
-      }
-
-      const deleteBtn = row.querySelector(".delete-btn");
-      if (deleteBtn) {
-        deleteBtn.addEventListener("click", async () => {
-          if (!confirm("Delete this comment?")) return;
-          try {
-            await deleteDoc(doc(db, "pages", postId, "comments", c.id));
-            if (replyingTo && replyingTo.id === c.id) setReplyingTo(null);
-            await loadComments(postId);
-          } catch (err) {
-            alert(`Error deleting comment (${err.code}): ${err.message}`);
-          }
-        });
-      }
-
-      row.querySelector(".comment-report-btn").addEventListener("click", async () => {
-        const reason = prompt("Report this comment (write trigger words / reason):");
-        if (!reason) return;
-        await updateDoc(doc(db, "pages", postId, "comments", c.id), {
-          flagged: true,
-          flagReason: reason
-        });
-        await addDoc(collection(db, "reports"), {
-          type: "comment",
-          postId,
-          postTitle: activePost.title || "",
-          commentText: c.text || "",
-          reason,
-          reportedBy: currentUser ? (currentUser.displayName || currentUser.uid) : "Guest",
-          createdAt: serverTimestamp()
-        });
-        alert("Comment reported to moderator.");
-        await loadComments(postId);
-        if (isMod) await loadReportsCount();
-      });
-
-      return row;
-    }
-
-    async function loadComments(postId) {
-      const q = query(collection(db, "pages", postId, "comments"), orderBy("createdAt", "asc"));
-      const snap = await getDocs(q);
-      const comments = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-
-      if (comments.length === 0) {
-        commentList.innerHTML = `<div class="empty-msg">No comments yet.</div>`;
-        return;
-      }
-
-      const topLevel = comments.filter((c) => !c.parentId);
-      const repliesByParent = {};
-      comments.forEach((c) => {
-        if (c.parentId) {
-          if (!repliesByParent[c.parentId]) repliesByParent[c.parentId] = [];
-          repliesByParent[c.parentId].push(c);
-        }
-      });
-
-      commentList.innerHTML = "";
-      topLevel.forEach((c) => {
-        const thread = document.createElement("div");
-        thread.className = "comment-thread";
-        thread.appendChild(buildCommentRow(postId, c, false));
-
-        const childReplies = repliesByParent[c.id] || [];
-        if (childReplies.length > 0) {
-          const repliesBox = document.createElement("div");
-          repliesBox.className = "comment-replies";
-          childReplies.forEach((rep) => repliesBox.appendChild(buildCommentRow(postId, rep, true)));
-          thread.appendChild(repliesBox);
-        }
-
-        commentList.appendChild(thread);
-      });
-    }
-
-    async function loadReportsCount() {
-      const snap = await getDocs(collection(db, "reports"));
-      mailBtn.textContent = `MAIL (${snap.size})`;
-    }
-
-    mailBtn.addEventListener("click", async () => {
-      if (!isMod) return;
-      const mailList = document.getElementById("mailList");
-      const q = query(collection(db, "reports"), orderBy("createdAt", "desc"));
-      const snap = await getDocs(q);
-      if (snap.empty) {
-        mailList.innerHTML = `<div class="empty-msg">No reports yet.</div>`;
-      } else {
-        mailList.innerHTML = snap.docs.map((d) => {
-          const r = d.data();
-          return `
-            <div class="mail-item">
-              <strong>[${escapeHtml(r.type || "report").toUpperCase()}]</strong> ${escapeHtml(r.postTitle || "")}<br>
-              ${r.commentText ? `<em>"${escapeHtml(r.commentText)}"</em><br>` : ""}
-              <strong>Trigger/Reason:</strong> ${escapeHtml(r.reason || "-")}<br>
-              <span style="color:#94a3b8; font-size:11px;">By: ${escapeHtml(r.reportedBy || "Guest")}</span>
-            </div>
-          `;
-        }).join("");
-      }
-      document.getElementById("mailModalOverlay").classList.add("open");
-    });
 
     function formatTime(ts) {
       if (!ts || !ts.toDate) return "just now";
@@ -1116,6 +810,9 @@
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
     }
+
+    searchInput.addEventListener("input", renderPages);
+    loadPages();
   </script>
 </body>
 </html>
