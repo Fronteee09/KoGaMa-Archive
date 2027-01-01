@@ -941,7 +941,12 @@
         box.innerHTML = snap.docs.map((d) => {
           const n = d.data() || {};
           const warn = isWarningNotification(n);
-          const senderLabel = n.fromModName || n.senderName || n.authorName || n.fromModUid || "Moderator";
+          const rawSender = n.fromModName || n.senderName || n.authorName || "";
+          const looksLikeUid = /^[A-Za-z0-9_-]{20,}$/.test(rawSender.trim());
+          const senderLabel = warn
+            ? "Mod Team"
+            : (rawSender && !looksLikeUid ? rawSender : "Mod Team");
+
           return `
             <div class="feed-box ${warn ? "warning-notif" : ""}">
               <div class="feed-sender">
@@ -1164,7 +1169,7 @@
             type: action === "warning" ? "warning" : "info",
             message: msg || (action === "warning" ? "Warning from moderator" : "Moderator notice"),
             fromModUid: currentUser.uid,
-            fromModName: currentUser.displayName || "Moderator",
+            fromModName: "Mod Team",
             read: false,
             createdAt: serverTimestamp()
           });
