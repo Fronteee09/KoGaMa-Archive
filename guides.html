@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KoGaMa Archive — Guides</title>
+  <link rel="icon" type="image/png" href="kogamaarchive.png" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #4b5c6e 0%, #3d4c5c 55%, #33404e 100%);
+      color: #ffffff;
+      min-height: 100vh;
+    }
+
+    .account-bar {
+      background-color: #0b0e12;
+      height: 44px;
+      padding: 0 24px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .account-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .pfp {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #facc15;
+      background-color: #334155;
+    }
+
+    .mod-badge {
+      display: none;
+      background-color: #facc15;
+      color: #11171f;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 2px 5px;
+      border-radius: 2px;
+    }
+
+    .blue-banner {
+      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+      padding: 28px 24px 0 24px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      list-style: none;
+      flex-wrap: wrap;
+    }
+
+    .nav-tabs button {
+      background-color: transparent;
+      color: #ffffff;
+      border: none;
+      padding: 14px 24px;
+      font-size: 14px;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 2px 2px 0 0;
+    }
+
+    .nav-tabs button:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .nav-tabs button.active {
+      background-color: #ffffff;
+      color: #11171f;
+    }
+
+    .sub-bar {
+      background-color: #0b0e12;
+      padding: 0 24px;
+      min-height: 52px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .sub-bar-title {
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      letter-spacing: 0.4px;
+    }
+
+    .search-box input {
+      padding: 8px 12px;
+      border: 1px solid #1e293b;
+      border-radius: 2px;
+      background-color: #ffffff;
+      color: #11171f;
+      font-size: 13px;
+      width: 240px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 26px auto;
+      padding: 0 20px 40px 20px;
+    }
+
+    .guide-composer {
+      display: none;
+      background-color: #18202c;
+      border: 2px solid #0b0e12;
+      border-left: 4px solid #facc15;
+      border-radius: 2px;
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .guide-composer.visible {
+      display: block;
+    }
+
+    .composer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .composer-head h2 {
+      font-size: 14px;
+      text-transform: uppercase;
+      color: #facc15;
+    }
+
+    .avatar-only {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #facc15;
+      background-color: #0f172a;
+      flex-shrink: 0;
+    }
+
+    .form-row {
+      margin-bottom: 14px;
+    }
+
+    .form-row label {
+      display: block;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .form-row input[type="text"],
+    .form-row input[type="url"],
+    .form-row textarea,
+    .form-row select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #334155;
+      border-radius: 2px;
+      background-color: #ffffff;
+      color: #11171f;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .form-row textarea {
+      min-height: 85px;
+      resize: vertical;
+    }
+
+    .section-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .add-sec-btn {
+      background-color: #263240;
+      color: #ffffff;
+      border: 1px solid #475569;
+      border-radius: 2px;
+      padding: 7px 12px;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .add-sec-btn:hover {
+      border-color: #0ea5e9;
+      background-color: #1e293b;
+    }
+
+    .builder-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .builder-block {
+      background-color: #11171f;
+      border: 1px solid #2b3848;
+      border-radius: 2px;
+      padding: 12px;
+    }
+
+    .builder-block-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .builder-block-type {
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      color: #38bdf8;
+    }
+
+    .block-controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      background-color: #263240;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 2px;
+      padding: 4px 8px;
+      font-size: 10px;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      background-color: #334155;
+    }
+
+    .mini-btn.danger {
+      background-color: #991b1b;
+      border-color: #dc2626;
+      color: #ffffff;
+    }
+
+    .publish-btn {
+      background-color: #0077d6;
+      color: #ffffff;
+      border: none;
+      border-radius: 2px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .publish-btn:hover {
+      background-color: #0284c7;
+    }
+
+    .publish-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status-line {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #bae6fd;
+    }
+
+    .guides-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .guide-card {
+      background-color: rgba(34, 44, 56, 0.94);
+      border: 2px solid #0b0e12;
+      border-radius: 2px;
+      padding: 18px 20px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+    }
+
+    .guide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .guide-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .guide-title {
+      font-size: 18px;
+      font-weight: bold;
+      color: #ffffff;
+    }
+
+    .guide-sections-view {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sec-view-heading {
+      font-size: 16px;
+      font-weight: bold;
+      color: #38bdf8;
+      margin-top: 4px;
+    }
+
+    .sec-view-text {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .sec-view-image {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      border-radius: 2px;
+      display: block;
+      background-color: #0f172a;
+    }
+
+    .sec-view-video {
+      width: 100%;
+      max-height: 380px;
+      border-radius: 2px;
+      background-color: #0b0e12;
+      display: block;
+    }
+
+    .sec-view-iframe {
+      width: 100%;
+      height: 340px;
+      border: 1px solid #334155;
+      border-radius: 2px;
+      background-color: #0b0e12;
+    }
+
+    .sec-view-command {
+      background-color: #0b0e12;
+      border: 1px solid #334155;
+      border-left: 3px solid #facc15;
+      border-radius: 2px;
+      padding: 10px 12px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 13px;
+      color: #fde047;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .delete-guide-btn {
+      background-color: #dc2626;
+      color: #ffffff;
+      border: none;
+      border-radius: 2px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .delete-guide-btn:hover {
+      background-color: #b91c1c;
+    }
+
+    .empty-msg {
+      color: #e2e8f0;
+      font-size: 14px;
+      padding: 14px 0;
+    }
+
+    @media (max-width: 640px) {
+      .search-box input {
+        width: 100%;
+      }
+      .sec-view-iframe {
+        height: 220px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="account-bar">
+    <a href="account.html" class="account-link" title="Go to profile">
+      <span class="mod-badge" id="modBadge">MOD</span>
+      <span id="navUsername">Account</span>
+      <img src="withoutprofile.png" alt="Profile" class="pfp" id="navPfp" />
+    </a>
+  </div>
+
+  <header class="blue-banner">
+    <nav>
+      <ul class="nav-tabs">
+        <li><button type="button" id="tabPages">PAGES</button></li>
+        <li><button type="button" id="tabCreate">CREATE</button></li>
+        <li><button type="button" id="tabMarketplace">MARKETPLACE</button></li>
+        <li><button type="button" id="tabNews">NEWS</button></li>
+        <li><button type="button" class="active" id="tabGuides">GUIDES</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="sub-bar">
+    <span class="sub-bar-title">Archive Guides</span>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search guides..." aria-label="Search guides" />
+    </div>
+  </div>
+
+  <main class="container">
+    <section class="guide-composer" id="guideComposer">
+      <div class="composer-head">
+        <h2>Create Guide — Sections</h2>
+        <img src="withoutprofile.png" alt="Avatar" class="avatar-only" id="composerAvatar" />
+      </div>
+
+      <form id="guideForm">
+        <div class="form-row">
+          <label for="guideMainTitle">Guide Title</label>
+          <input type="text" id="guideMainTitle" placeholder="Enter guide title" required />
+        </div>
+
+        <div class="form-row">
+          <label>Add Section</label>
+          <div class="section-toolbar">
+            <button type="button" class="add-sec-btn" data-add-type="heading">+ Title</button>
+            <button type="button" class="add-sec-btn" data-add-type="text">+ Text</button>
+            <button type="button" class="add-sec-btn" data-add-type="image">+ Image</button>
+            <button type="button" class="add-sec-btn" data-add-type="video">+ Video</button>
+            <button type="button" class="add-sec-btn" data-add-type="command">+ Command</button>
+          </div>
+          <div class="builder-sections" id="builderSections"></div>
+        </div>
+
+        <button type="submit" class="publish-btn" id="publishGuideBtn">Publish Guide</button>
+        <div class="status-line" id="composerStatus"></div>
+      </form>
+    </section>
+
+    <section class="guides-list" id="guidesList">
+      <div class="empty-msg">Loading guides...</div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      query,
+      orderBy,
+      getDocs,
+      getDoc,
+      doc,
+      addDoc,
+      deleteDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDfcQFI--FXBBTROVzaTcOYg3HUyXWJNlg",
+      authDomain: "teenagersitacardcomments.firebaseapp.com",
+      projectId: "teenagersitacardcomments",
+      storageBucket: "teenagersitacardcomments.firebasestorage.app",
+      messagingSenderId: "93806406823",
+      appId: "1:93806406823:web:74aaf1d240705293d0ff82",
+      measurementId: "G-3BWXXT2L03"
+    };
+
+    const ALLOWED_GUIDE_UIDS = [
+      "jVKd4Kdc7iS0ZUMCN1WVxCEQknE2",
+      "AAza3LelLWYPrLaaurtQapkxtnq2"
+    ];
+    const MOD_UID = "jVKd4Kdc7iS0ZUMCN1WVxCEQknE2";
+    const MAX_MEDIA_BYTES = 650 * 1024;
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let canCreateGuides = false;
+    let currentUserAvatar = "withoutprofile.png";
+    let allGuides = [];
+    let draftSections = [];
+
+    const navUsername = document.getElementById("navUsername");
+    const navPfp = document.getElementById("navPfp");
+    const modBadge = document.getElementById("modBadge");
+    const composerAvatar = document.getElementById("composerAvatar");
+    const guideComposer = document.getElementById("guideComposer");
+    const builderSections = document.getElementById("builderSections");
+    const guideForm = document.getElementById("guideForm");
+    const publishGuideBtn = document.getElementById("publishGuideBtn");
+    const composerStatus = document.getElementById("composerStatus");
+    const guidesList = document.getElementById("guidesList");
+    const searchInput = document.getElementById("searchInput");
+
+    document.getElementById("tabPages").addEventListener("click", () => {
+      window.location.href = "index.html";
+    });
+    document.getElementById("tabCreate").addEventListener("click", () => {
+      window.location.href = "create.html";
+    });
+    document.getElementById("tabMarketplace").addEventListener("click", () => {
+      window.location.href = "marketplace.html";
+    });
+    document.getElementById("tabNews").addEventListener("click", () => {
+      window.location.href = "news.html";
+    });
+    document.getElementById("tabGuides").addEventListener("click", () => {
+      window.location.href = "guides.html";
+    });
+
+    function createEmptySection(type) {
+      return {
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        type,
+        value: "",
+        mediaData: ""
+      };
+    }
+
+    function ensureDefaultDraft() {
+      if (draftSections.length === 0) {
+        draftSections = [createEmptySection("heading"), createEmptySection("text")];
+      }
+      renderBuilderSections();
+    }
+
+    function renderBuilderSections() {
+      builderSections.innerHTML = "";
+      draftSections.forEach((sec, idx) => {
+        const block = document.createElement("div");
+        block.className = "builder-block";
+
+        const labels = {
+          heading: "Title Section",
+          text: "Text Section",
+          image: "Image Section",
+          video: "Video Section",
+          command: "Command Section"
+        };
+
+        let bodyInputHtml = "";
+        if (sec.type === "heading") {
+          bodyInputHtml = `<input type="text" class="sec-val-input" placeholder="Section title..." value="${escapeAttr(sec.value)}" />`;
+        } else if (sec.type === "text") {
+          bodyInputHtml = `<textarea class="sec-val-input" placeholder="Write text...">${escapeHtml(sec.value)}</textarea>`;
+        } else if (sec.type === "command") {
+          bodyInputHtml = `<input type="text" class="sec-val-input" placeholder="Enter command (e.g. /tp, /give, !help)..." value="${escapeAttr(sec.value)}" />`;
+        } else if (sec.type === "image") {
+          bodyInputHtml = `
+            <input type="text" class="sec-val-input" placeholder="Image link (https://...)" value="${escapeAttr(sec.value)}" style="margin-bottom:8px;" />
+            <input type="file" class="sec-file-input" accept="image/*" style="font-size:12px; color:#e2e8f0;" />
+            <div style="font-size:11px; color:#94a3b8; margin-top:4px;">${sec.mediaData ? "Uploaded image ready." : "Optional file upload (max ~650 KB)."}</div>
+          `;
+        } else if (sec.type === "video") {
+          bodyInputHtml = `
+            <input type="text" class="sec-val-input" placeholder="Video link (YouTube, .mp4, .webm...)" value="${escapeAttr(sec.value)}" style="margin-bottom:8px;" />
+            <input type="file" class="sec-file-input" accept="video/*" style="font-size:12px; color:#e2e8f0;" />
+            <div style="font-size:11px; color:#94a3b8; margin-top:4px;">${sec.mediaData ? "Uploaded video ready." : "Optional video file upload (max ~650 KB)."}</div>
+          `;
+        }
+
+        block.innerHTML = `
+          <div class="builder-block-top">
+            <span class="builder-block-type">${labels[sec.type] || "Section"}</span>
+            <div class="block-controls">
+              <button type="button" class="mini-btn move-up-btn" ${idx === 0 ? "disabled" : ""}>Up</button>
+              <button type="button" class="mini-btn move-down-btn" ${idx === draftSections.length - 1 ? "disabled" : ""}>Down</button>
+              <button type="button" class="mini-btn danger remove-sec-btn">Remove</button>
+            </div>
+          </div>
+          ${bodyInputHtml}
+        `;
+
+        const valInput = block.querySelector(".sec-val-input");
+        if (valInput) {
+          valInput.addEventListener("input", (e) => {
+            sec.value = e.target.value;
+          });
+        }
+
+        const fileInput = block.querySelector(".sec-file-input");
+        if (fileInput) {
+          fileInput.addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (!file) {
+              sec.mediaData = "";
+              renderBuilderSections();
+              return;
+            }
+            if (file.size > MAX_MEDIA_BYTES) {
+              fileInput.value = "";
+              sec.mediaData = "";
+              composerStatus.textContent = "File too large (max ~650 KB). Use a link for larger files.";
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              sec.mediaData = ev.target.result;
+              sec.value = "";
+              renderBuilderSections();
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+
+        block.querySelector(".move-up-btn").addEventListener("click", () => {
+          if (idx > 0) {
+            [draftSections[idx - 1], draftSections[idx]] = [draftSections[idx], draftSections[idx - 1]];
+            renderBuilderSections();
+          }
+        });
+
+        block.querySelector(".move-down-btn").addEventListener("click", () => {
+          if (idx < draftSections.length - 1) {
+            [draftSections[idx + 1], draftSections[idx]] = [draftSections[idx], draftSections[idx + 1]];
+            renderBuilderSections();
+          }
+        });
+
+        block.querySelector(".remove-sec-btn").addEventListener("click", () => {
+          draftSections.splice(idx, 1);
+          renderBuilderSections();
+        });
+
+        builderSections.appendChild(block);
+      });
+    }
+
+    document.querySelectorAll("[data-add-type]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        draftSections.push(createEmptySection(btn.dataset.addType));
+        renderBuilderSections();
+      });
+    });
+
+    ensureDefaultDraft();
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      canCreateGuides = !!(user && ALLOWED_GUIDE_UIDS.includes(user.uid));
+      const isMod = !!(user && user.uid === MOD_UID);
+
+      modBadge.style.display = isMod ? "inline-block" : "none";
+      guideComposer.classList.toggle("visible", canCreateGuides);
+
+      if (user) {
+        let avatarUrl = "withoutprofile.png";
+        try {
+          const uSnap = await getDoc(doc(db, "users", user.uid));
+          if (uSnap.exists() && uSnap.data().avatar) avatarUrl = uSnap.data().avatar;
+        } catch {}
+        const localSaved = JSON.parse(localStorage.getItem("kogamaArchiveProfile") || "null");
+        if (avatarUrl === "withoutprofile.png" && localSaved && localSaved.uid === user.uid && localSaved.avatar) {
+          avatarUrl = localSaved.avatar;
+        }
+        currentUserAvatar = avatarUrl;
+        navPfp.src = avatarUrl;
+        composerAvatar.src = avatarUrl;
+        navUsername.textContent = user.displayName || "Account";
+      } else {
+        currentUserAvatar = "withoutprofile.png";
+        navPfp.src = "withoutprofile.png";
+        composerAvatar.src = "withoutprofile.png";
+        navUsername.textContent = "Account";
+      }
+
+      renderGuides();
+    });
+
+    async function loadGuides() {
+      try {
+        const q = query(collection(db, "guides"), orderBy("createdAt", "desc"));
+        const snap = await getDocs(q);
+        allGuides = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderGuides();
+      } catch (err) {
+        guidesList.innerHTML = `<div class="empty-msg">Error loading guides: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function getYouTubeEmbedUrl(url) {
+      if (!url) return "";
+      const match = String(url).match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{6,})/);
+      return match ? `https://www.youtube.com/embed/${match[1]}` : "";
+    }
+
+    function renderSectionContent(sec) {
+      const type = sec.type || "text";
+      const val = (sec.value || "").trim();
+      const media = sec.mediaData || "";
+
+      if (type === "heading") {
+        return val ? `<h3 class="sec-view-heading">${escapeHtml(val)}</h3>` : "";
+      }
+      if (type === "command") {
+        return val ? `<div class="sec-view-command">${escapeHtml(val)}</div>` : "";
+      }
+      if (type === "image") {
+        const src = media || val;
+        return src ? `<img src="${escapeHtml(src)}" alt="Guide image" class="sec-view-image" />` : "";
+      }
+      if (type === "video") {
+        if (media) {
+          return `<video controls class="sec-view-video" src="${escapeHtml(media)}"></video>`;
+        }
+        if (val) {
+          const yt = getYouTubeEmbedUrl(val);
+          if (yt) {
+            return `<iframe class="sec-view-iframe" src="${escapeAttr(yt)}" allowfullscreen loading="lazy"></iframe>`;
+          }
+          return `<video controls class="sec-view-video" src="${escapeHtml(val)}"></video>`;
+        }
+        return "";
+      }
+      return val ? `<p class="sec-view-text">${escapeHtml(val)}</p>` : "";
+    }
+
+    function renderGuides() {
+      const term = searchInput.value.trim().toLowerCase();
+      const filtered = allGuides.filter((g) => {
+        if (!term) return true;
+        const secText = Array.isArray(g.sections)
+          ? g.sections.map((s) => s.value || "").join(" ")
+          : "";
+        return `${g.title || ""} ${secText}`.toLowerCase().includes(term);
+      });
+
+      if (filtered.length === 0) {
+        guidesList.innerHTML = `<div class="empty-msg">No guides found.</div>`;
+        return;
+      }
+
+      guidesList.innerHTML = "";
+      filtered.forEach((g) => {
+        const avatarSrc = g.authorAvatar || "withoutprofile.png";
+        const sections = Array.isArray(g.sections) ? g.sections : [];
+        const canDelete = !!(currentUser && ALLOWED_GUIDE_UIDS.includes(currentUser.uid));
+
+        const card = document.createElement("article");
+        card.className = "guide-card";
+        card.innerHTML = `
+          <div class="guide-header">
+            <div class="guide-title-wrap">
+              <img src="${escapeAttr(avatarSrc)}" alt="Avatar" class="avatar-only" />
+              <h2 class="guide-title">${escapeHtml(g.title || "Untitled Guide")}</h2>
+            </div>
+            ${canDelete ? `<button type="button" class="delete-guide-btn">Delete</button>` : ""}
+          </div>
+          <div class="guide-sections-view">
+            ${sections.map((s) => renderSectionContent(s)).join("")}
+          </div>
+        `;
+
+        const delBtn = card.querySelector(".delete-guide-btn");
+        if (delBtn) {
+          delBtn.addEventListener("click", async () => {
+            if (!canCreateGuides || !confirm("Delete this guide?")) return;
+            try {
+              await deleteDoc(doc(db, "guides", g.id));
+              allGuides = allGuides.filter((item) => item.id !== g.id);
+              renderGuides();
+            } catch (err) {
+              alert(`Error deleting guide: ${err.message}`);
+            }
+          });
+        }
+
+        guidesList.appendChild(card);
+      });
+    }
+
+    guideForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser || !ALLOWED_GUIDE_UIDS.includes(currentUser.uid)) {
+        composerStatus.textContent = "You are not authorized to publish guides.";
+        return;
+      }
+
+      const title = document.getElementById("guideMainTitle").value.trim();
+      const cleanSections = draftSections
+        .map((s) => ({
+          type: s.type,
+          value: (s.value || "").trim(),
+          mediaData: s.mediaData || ""
+        }))
+        .filter((s) => s.value || s.mediaData);
+
+      if (!title) return;
+
+      publishGuideBtn.disabled = true;
+      composerStatus.textContent = "Publishing guide...";
+
+      try {
+        await addDoc(collection(db, "guides"), {
+          title,
+          sections: cleanSections,
+          authorAvatar: currentUserAvatar || "withoutprofile.png",
+          createdAt: serverTimestamp()
+        });
+
+        document.getElementById("guideMainTitle").value = "";
+        draftSections = [createEmptySection("heading"), createEmptySection("text")];
+        renderBuilderSections();
+        composerStatus.textContent = "Guide published!";
+        await loadGuides();
+      } catch (err) {
+        composerStatus.textContent = `Error (${err.code}): ${err.message}`;
+      } finally {
+        publishGuideBtn.disabled = false;
+      }
+    });
+
+    searchInput.addEventListener("input", renderGuides);
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    loadGuides();
+  </script>
+</body>
+</html>
