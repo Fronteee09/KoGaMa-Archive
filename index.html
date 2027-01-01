@@ -260,7 +260,7 @@
       padding: 20px 0;
     }
 
-    /* 5. Finestra/Modale per aprire il post dentro index.html */
+    /* 5. Finestra/Modale Post */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -354,11 +354,38 @@
     }
 
     .action-btn:hover { background-color: #0284c7; }
+    .action-btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .action-btn.danger { background-color: #dc2626; }
     .action-btn.danger:hover { background-color: #b91c1c; }
     .action-btn.secondary { background-color: #475569; }
 
-    /* Sezione Commenti (stile esatto dello screenshot) */
+    /* Sezione Commenti e Risposte */
+    .reply-banner {
+      display: none;
+      background-color: #18202c;
+      border-left: 3px solid #0ea5e9;
+      padding: 7px 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: #e2e8f0;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .reply-banner.open { display: flex; }
+
+    .reply-cancel-btn {
+      background: #334155;
+      color: #ffffff;
+      border: none;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+
     .comments-section textarea {
       width: 100%;
       min-height: 70px;
@@ -377,6 +404,24 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
+    }
+
+    .comment-thread {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .comment-replies {
+      margin-left: 62px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .comment-replies .comment-avatar {
+      width: 36px;
+      height: 36px;
     }
 
     .comment-row {
@@ -405,7 +450,6 @@
       line-height: 1.4;
     }
 
-    /* Triangolino a sinistra del fumetto */
     .comment-bubble::before {
       content: "";
       position: absolute;
@@ -418,7 +462,6 @@
       border-right: 8px solid #c8d1d9;
     }
 
-    /* Evidenziazione rossa solo per il moderatore se segnalato */
     .comment-bubble.flagged-mod {
       background-color: #fee2e2;
       border: 2px solid #dc2626;
@@ -434,6 +477,7 @@
       align-items: center;
       margin-bottom: 4px;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .comment-author {
@@ -448,6 +492,26 @@
       margin-left: 6px;
     }
 
+    .comment-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .comment-action-btn {
+      background: none;
+      border: none;
+      color: #475569;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .comment-action-btn:hover { color: #0284c7; }
+    .comment-action-btn.delete-btn:hover,
+    .comment-report-btn:hover { color: #dc2626; }
+
     .comment-report-btn {
       background: none;
       border: none;
@@ -458,8 +522,6 @@
       cursor: pointer;
     }
 
-    .comment-report-btn:hover { color: #dc2626; }
-
     .mod-flag-note {
       margin-top: 6px;
       font-size: 11px;
@@ -467,7 +529,6 @@
       font-weight: bold;
     }
 
-    /* Pannello MAIL segnalazioni (solo moderatore) */
     .mail-item {
       background-color: #18202c;
       border-left: 4px solid #dc2626;
@@ -484,14 +545,13 @@
 </head>
 <body>
 
-  <!-- Barra in alto -->
   <div class="account-bar">
     <button class="mail-btn" id="mailBtn" title="Reports Mail">MAIL (0)</button>
 
     <a href="account.html" class="account-link" title="Go to profile">
       <span class="mod-badge" id="modBadge">MOD</span>
       <span id="navUsername">Account</span>
-      <img src="withoutprofile.png" alt="Profile" class="pfp">
+      <img src="withoutprofile.png" alt="Profile" class="pfp" id="navPfp">
     </a>
 
     <button class="icon-btn" id="notifBtn" title="Notifications" aria-label="Notifications">&#128276;&#xFE0E;</button>
@@ -504,7 +564,6 @@
     </div>
   </div>
 
-  <!-- Fascia blu -->
   <header class="blue-banner">
     <nav>
       <ul class="nav-tabs">
@@ -516,7 +575,6 @@
     </nav>
   </header>
 
-  <!-- Filtri e ricerca -->
   <div class="sub-bar">
     <div class="filters">
       <span class="active-filter" id="filterAll">ALL PAGES</span>
@@ -527,14 +585,12 @@
     </div>
   </div>
 
-  <!-- Griglia dei post -->
   <main class="container">
     <section class="grid" id="postsGrid">
       <div class="empty-msg">Loading archive pages...</div>
     </section>
   </main>
 
-  <!-- Modale Post (apre il post dentro index.html) -->
   <div class="modal-overlay" id="postModalOverlay">
     <div class="post-modal">
       <div class="modal-header">
@@ -554,6 +610,10 @@
         </div>
 
         <div class="comments-section">
+          <div class="reply-banner" id="replyBanner">
+            <span id="replyBannerText">Replying to...</span>
+            <button type="button" class="reply-cancel-btn" id="cancelReplyBtn">CANCEL</button>
+          </div>
           <textarea id="commentInput" placeholder="Write a comment..."></textarea>
           <button class="action-btn" id="sendCommentBtn">POST COMMENT</button>
           <div class="comment-list" id="commentList"></div>
@@ -562,7 +622,6 @@
     </div>
   </div>
 
-  <!-- Modale MAIL Segnalazioni (solo moderatore) -->
   <div class="modal-overlay" id="mailModalOverlay">
     <div class="post-modal">
       <div class="modal-header">
@@ -611,20 +670,22 @@
     const db = getFirestore(app);
 
     let currentUser = null;
+    let currentUserAvatar = "withoutprofile.png";
     let isMod = false;
     let allPosts = [];
     let showDeletedOnly = false;
     let activePost = null;
+    let replyingTo = null;
 
     const postsGrid = document.getElementById("postsGrid");
     const searchInput = document.getElementById("searchInput");
     const navUsername = document.getElementById("navUsername");
+    const navPfp = document.getElementById("navPfp");
     const modBadge = document.getElementById("modBadge");
     const mailBtn = document.getElementById("mailBtn");
     const filterAll = document.getElementById("filterAll");
     const filterDeleted = document.getElementById("filterDeleted");
 
-    // Modale Post
     const postModalOverlay = document.getElementById("postModalOverlay");
     const modalTitle = document.getElementById("modalTitle");
     const modalCover = document.getElementById("modalCover");
@@ -637,8 +698,10 @@
     const commentInput = document.getElementById("commentInput");
     const sendCommentBtn = document.getElementById("sendCommentBtn");
     const commentList = document.getElementById("commentList");
+    const replyBanner = document.getElementById("replyBanner");
+    const replyBannerText = document.getElementById("replyBannerText");
+    const cancelReplyBtn = document.getElementById("cancelReplyBtn");
 
-    // Navigazione e notifiche
     document.getElementById("notifBtn").addEventListener("click", () => {
       document.getElementById("notifPopup").classList.toggle("open");
     });
@@ -647,6 +710,7 @@
     });
     document.getElementById("closePostModal").addEventListener("click", () => {
       postModalOverlay.classList.remove("open");
+      setReplyingTo(null);
       activePost = null;
     });
     document.getElementById("closeMailModal").addEventListener("click", () => {
@@ -669,11 +733,45 @@
 
     searchInput.addEventListener("input", renderGrid);
 
+    function setReplyingTo(commentObj) {
+      if (!commentObj) {
+        replyingTo = null;
+        replyBanner.classList.remove("open");
+        commentInput.placeholder = "Write a comment...";
+        return;
+      }
+      replyingTo = { id: commentObj.id, authorName: commentObj.authorName || "Player" };
+      replyBannerText.textContent = `Replying to ${replyingTo.authorName}...`;
+      replyBanner.classList.add("open");
+      commentInput.placeholder = `Write a reply to ${replyingTo.authorName}...`;
+      commentInput.focus();
+    }
+
+    cancelReplyBtn.addEventListener("click", () => setReplyingTo(null));
+
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       isMod = !!(user && user.uid === MOD_UID);
 
-      navUsername.textContent = user ? (user.displayName || "Account") : "Account";
+      if (user) {
+        let avatarUrl = "withoutprofile.png";
+        try {
+          const uSnap = await getDoc(doc(db, "users", user.uid));
+          if (uSnap.exists() && uSnap.data().avatar) avatarUrl = uSnap.data().avatar;
+        } catch {}
+        const localSaved = JSON.parse(localStorage.getItem("kogamaArchiveProfile") || "null");
+        if (avatarUrl === "withoutprofile.png" && localSaved && localSaved.uid === user.uid && localSaved.avatar) {
+          avatarUrl = localSaved.avatar;
+        }
+        currentUserAvatar = avatarUrl;
+        navPfp.src = avatarUrl;
+        navUsername.textContent = user.displayName || "Account";
+      } else {
+        currentUserAvatar = "withoutprofile.png";
+        navPfp.src = "withoutprofile.png";
+        navUsername.textContent = "Account";
+      }
+
       modBadge.style.display = isMod ? "inline-block" : "none";
       mailBtn.style.display = isMod ? "inline-block" : "none";
       filterDeleted.style.display = isMod ? "inline-block" : "none";
@@ -681,7 +779,6 @@
       await loadPosts();
       if (isMod) await loadReportsCount();
 
-      // Se arrivi da create.html con ?open=ID, apre subito quel post
       const openId = new URLSearchParams(window.location.search).get("open");
       if (openId) {
         const found = allPosts.find((p) => p.id === openId);
@@ -737,6 +834,7 @@
 
     async function openPost(post) {
       activePost = post;
+      setReplyingTo(null);
       modalTitle.textContent = post.title || "Untitled";
       modalBody.textContent = post.body || "";
       modalMeta.textContent = `By ${post.authorName || "Player"}`;
@@ -781,7 +879,6 @@
       updateLikeButton();
     });
 
-    // Eliminazione soft (visibile solo al mod in DELETED)
     deletePostBtn.addEventListener("click", async () => {
       if (!activePost || !confirm("Delete this post?")) return;
       await updateDoc(doc(db, "pages", activePost.id), { deleted: true });
@@ -790,7 +887,6 @@
       renderGrid();
     });
 
-    // Scarto definitivo (solo mod)
     purgePostBtn.addEventListener("click", async () => {
       if (!isMod || !activePost || !confirm("Permanently discard this post?")) return;
       await deleteDoc(doc(db, "pages", activePost.id));
@@ -799,7 +895,6 @@
       renderGrid();
     });
 
-    // Segnalazione post
     reportPostBtn.addEventListener("click", async () => {
       if (!activePost) return;
       const reason = prompt("Why are you reporting this post? (Include trigger words if any):");
@@ -816,7 +911,6 @@
       if (isMod) await loadReportsCount();
     });
 
-    // Commenti
     sendCommentBtn.addEventListener("click", async () => {
       if (!currentUser || !activePost) {
         alert("Please sign in on account.html to comment.");
@@ -825,20 +919,99 @@
       const text = commentInput.value.trim();
       if (!text) return;
 
-      await addDoc(collection(db, "pages", activePost.id, "comments"), {
-        text,
-        authorName: currentUser.displayName || "Player",
-        authorUid: currentUser.uid,
-        flagged: false,
-        flagReason: "",
-        createdAt: serverTimestamp()
-      });
-      commentInput.value = "";
-      await loadComments(activePost.id);
+      sendCommentBtn.disabled = true;
+      try {
+        await addDoc(collection(db, "pages", activePost.id, "comments"), {
+          text,
+          authorName: currentUser.displayName || "Player",
+          authorUid: currentUser.uid,
+          authorAvatar: currentUserAvatar,
+          parentId: replyingTo ? replyingTo.id : null,
+          flagged: false,
+          flagReason: "",
+          createdAt: serverTimestamp()
+        });
+        commentInput.value = "";
+        setReplyingTo(null);
+        await loadComments(activePost.id);
+      } catch (err) {
+        alert(`Error posting comment (${err.code}): ${err.message}`);
+      } finally {
+        sendCommentBtn.disabled = false;
+      }
     });
 
+    function buildCommentRow(postId, c, isReply = false) {
+      const row = document.createElement("div");
+      row.className = "comment-row";
+      const showRed = isMod && c.flagged;
+      const canDeleteComment = !!(currentUser && (currentUser.uid === c.authorUid || isMod));
+      const avatarSrc = c.authorAvatar || "withoutprofile.png";
+
+      row.innerHTML = `
+        <img src="${avatarSrc}" alt="Avatar" class="comment-avatar">
+        <div class="comment-bubble ${showRed ? "flagged-mod" : ""}">
+          <div class="comment-head">
+            <div>
+              <span class="comment-author">${escapeHtml(c.authorName || "Player")}</span>
+              <span class="comment-time">${formatTime(c.createdAt)}</span>
+            </div>
+            <div class="comment-actions">
+              ${!isReply ? '<button type="button" class="comment-action-btn reply-btn">Reply</button>' : ""}
+              ${canDeleteComment ? '<button type="button" class="comment-action-btn delete-btn">Delete</button>' : ""}
+              <button type="button" class="comment-report-btn">Report</button>
+            </div>
+          </div>
+          <div>${escapeHtml(c.text || "")}</div>
+          ${showRed ? `<div class="mod-flag-note">REPORTED — Trigger/Reason: ${escapeHtml(c.flagReason || "Flagged")}</div>` : ""}
+        </div>
+      `;
+
+      const replyBtn = row.querySelector(".reply-btn");
+      if (replyBtn) {
+        replyBtn.addEventListener("click", () => setReplyingTo(c));
+      }
+
+      const deleteBtn = row.querySelector(".delete-btn");
+      if (deleteBtn) {
+        deleteBtn.addEventListener("click", async () => {
+          if (!confirm("Delete this comment?")) return;
+          try {
+            await deleteDoc(doc(db, "pages", postId, "comments", c.id));
+            if (replyingTo && replyingTo.id === c.id) setReplyingTo(null);
+            await loadComments(postId);
+          } catch (err) {
+            alert(`Error deleting comment (${err.code}): ${err.message}`);
+          }
+        });
+      }
+
+      row.querySelector(".comment-report-btn").addEventListener("click", async () => {
+        const reason = prompt("Report this comment (write trigger words / reason):");
+        if (!reason) return;
+        await updateDoc(doc(db, "pages", postId, "comments", c.id), {
+          flagged: true,
+          flagReason: reason
+        });
+        await addDoc(collection(db, "reports"), {
+          type: "comment",
+          postId,
+          postTitle: activePost.title || "",
+          commentText: c.text || "",
+          reason,
+          reportedBy: currentUser ? (currentUser.displayName || currentUser.uid) : "Guest",
+          createdAt: serverTimestamp()
+        });
+        alert("Comment reported to moderator.");
+        await loadComments(postId);
+        if (isMod) await loadReportsCount();
+      });
+
+      return row;
+    }
+
     async function loadComments(postId) {
-      const q = query(collection(db, "pages", postId, "comments"), orderBy("createdAt", "desc"));
+      const q = query(collection(db, "pages", postId, "comments"), orderBy("createdAt", "asc"));
       const snap = await getDocs(q);
       const comments = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 
@@ -847,53 +1020,33 @@
         return;
       }
 
-      commentList.innerHTML = "";
+      const topLevel = comments.filter((c) => !c.parentId);
+      const repliesByParent = {};
       comments.forEach((c) => {
-        const row = document.createElement("div");
-        row.className = "comment-row";
-        const showRed = isMod && c.flagged;
+        if (c.parentId) {
+          if (!repliesByParent[c.parentId]) repliesByParent[c.parentId] = [];
+          repliesByParent[c.parentId].push(c);
+        }
+      });
 
-        row.innerHTML = `
-          <img src="withoutprofile.png" alt="Avatar" class="comment-avatar">
-          <div class="comment-bubble ${showRed ? "flagged-mod" : ""}">
-            <div class="comment-head">
-              <div>
-                <span class="comment-author">${escapeHtml(c.authorName || "Player")}</span>
-                <span class="comment-time">${formatTime(c.createdAt)}</span>
-              </div>
-              <button class="comment-report-btn" data-cid="${c.id}">Report</button>
-            </div>
-            <div>${escapeHtml(c.text || "")}</div>
-            ${showRed ? `<div class="mod-flag-note">REPORTED — Trigger/Reason: ${escapeHtml(c.flagReason || "Flagged")}</div>` : ""}
-          </div>
-        `;
+      commentList.innerHTML = "";
+      topLevel.forEach((c) => {
+        const thread = document.createElement("div");
+        thread.className = "comment-thread";
+        thread.appendChild(buildCommentRow(postId, c, false));
 
-        row.querySelector(".comment-report-btn").addEventListener("click", async () => {
-          const reason = prompt("Report this comment (write trigger words / reason):");
-          if (!reason) return;
-          await updateDoc(doc(db, "pages", postId, "comments", c.id), {
-            flagged: true,
-            flagReason: reason
-          });
-          await addDoc(collection(db, "reports"), {
-            type: "comment",
-            postId,
-            postTitle: activePost.title || "",
-            commentText: c.text || "",
-            reason,
-            reportedBy: currentUser ? (currentUser.displayName || currentUser.uid) : "Guest",
-            createdAt: serverTimestamp()
-          });
-          alert("Comment reported to moderator.");
-          await loadComments(postId);
-          if (isMod) await loadReportsCount();
-        });
+        const childReplies = repliesByParent[c.id] || [];
+        if (childReplies.length > 0) {
+          const repliesBox = document.createElement("div");
+          repliesBox.className = "comment-replies";
+          childReplies.forEach((rep) => repliesBox.appendChild(buildCommentRow(postId, rep, true)));
+          thread.appendChild(repliesBox);
+        }
 
-        commentList.appendChild(row);
+        commentList.appendChild(thread);
       });
     }
 
-    // MAIL segnalazioni (solo moderatore)
     async function loadReportsCount() {
       const snap = await getDocs(collection(db, "reports"));
       mailBtn.textContent = `MAIL (${snap.size})`;
