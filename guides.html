@@ -84,7 +84,7 @@
     }
 
     .panel {
-      background-color: rgba(15, 23, 42, 0.82);
+      background-color: rgba(15, 23, 42, 0.84);
       border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 2px;
       padding: 16px;
@@ -97,6 +97,18 @@
       margin-bottom: 12px;
     }
 
+    .editor-toolbar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 8px;
+      background-color: rgba(11, 14, 18, 0.65);
+      padding: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 2px;
+    }
+
     .form-row {
       display: flex;
       flex-direction: column;
@@ -104,7 +116,7 @@
       margin-bottom: 10px;
     }
 
-    .form-row input,
+    .form-row input[type="text"],
     .form-row textarea {
       width: 100%;
       background-color: #ffffff;
@@ -117,8 +129,9 @@
     }
 
     .form-row textarea {
-      min-height: 90px;
+      min-height: 150px;
       resize: vertical;
+      line-height: 1.45;
     }
 
     .btn {
@@ -126,7 +139,7 @@
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.3);
       border-radius: 2px;
-      padding: 7px 12px;
+      padding: 6px 11px;
       font-size: 12px;
       font-weight: bold;
       font-family: inherit;
@@ -135,6 +148,13 @@
 
     .btn:hover {
       filter: brightness(1.08);
+    }
+
+    .btn.tool-btn {
+      background-color: #1e293b;
+      border-color: #64748b;
+      padding: 5px 9px;
+      font-family: Arial, Helvetica, sans-serif;
     }
 
     .btn.pin-btn {
@@ -148,7 +168,7 @@
     }
 
     .guide-card {
-      background-color: rgba(15, 23, 42, 0.82);
+      background-color: rgba(15, 23, 42, 0.84);
       border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 2px;
       padding: 16px;
@@ -157,7 +177,7 @@
 
     .guide-card.pinned {
       border: 2px solid #facc15;
-      background-color: rgba(30, 41, 59, 0.9);
+      background-color: rgba(30, 41, 59, 0.92);
     }
 
     .guide-header {
@@ -200,16 +220,40 @@
     .guide-meta {
       font-size: 11px;
       color: #cbd5e1;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .guide-body {
       font-family: Arial, Helvetica, sans-serif;
       font-size: 14px;
-      line-height: 1.45;
+      line-height: 1.5;
       color: #f8fafc;
-      white-space: pre-wrap;
       word-break: break-word;
+    }
+
+    .guide-body p {
+      margin-bottom: 12px;
+    }
+
+    .guide-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .guide-body mark {
+      background-color: #fde047;
+      color: #0f172a;
+      padding: 1px 3px;
+      border-radius: 2px;
+    }
+
+    .guide-body img.guide-img {
+      display: block;
+      max-width: 100%;
+      max-height: 420px;
+      height: auto;
+      border-radius: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      margin: 10px 0;
     }
 
     .status-msg {
@@ -242,8 +286,25 @@
         <div class="form-row">
           <input type="text" id="guideTitleInput" placeholder="Guide title..." maxlength="120" required />
         </div>
+
+        <div class="editor-toolbar">
+          <button type="button" class="btn tool-btn" id="addParagraphBtn">+ Paragraph</button>
+          <button type="button" class="btn tool-btn" id="underlineBtn"><u>U</u> Underline</button>
+          <button type="button" class="btn tool-btn" id="highlightBtn"><mark>Highlight</mark></button>
+          <button type="button" class="btn tool-btn" id="boldBtn"><b>B</b></button>
+          <button type="button" class="btn tool-btn" id="italicBtn"><i>I</i></button>
+          <label class="btn tool-btn" style="cursor:pointer;">
+            + Image File
+            <input type="file" id="imageFileInput" accept="image/*" style="display:none;" />
+          </label>
+        </div>
+
         <div class="form-row">
-          <textarea id="guideBodyInput" placeholder="Write guide content..." required></textarea>
+          <textarea
+            id="guideBodyInput"
+            placeholder="Write paragraphs here. Separate paragraphs with a blank line or click '+ Paragraph'..."
+            required
+          ></textarea>
         </div>
         <button type="submit" class="btn">Publish Guide</button>
         <div class="status-msg" id="createStatus"></div>
@@ -285,6 +346,7 @@
       "jVKd4Kdc7iS0ZUMCN1WVxCEQknE2",
       "AAza3LelLWYPrLaaurtQapkxtnq2"
     ]);
+    const MAX_IMAGE_BYTES = 650 * 1024;
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -292,6 +354,7 @@
 
     let currentUser = null;
     let currentUsername = "Author";
+    const uploadedImages = {};
 
     const accountLink = document.getElementById("accountLink");
     const userRoleLabel = document.getElementById("userRoleLabel");
@@ -299,8 +362,169 @@
     const createGuideForm = document.getElementById("createGuideForm");
     const guideTitleInput = document.getElementById("guideTitleInput");
     const guideBodyInput = document.getElementById("guideBodyInput");
+    const imageFileInput = document.getElementById("imageFileInput");
     const createStatus = document.getElementById("createStatus");
     const guidesList = document.getElementById("guidesList");
+
+    function insertAtCursor(openTag, closeTag = "", insertAfter = false) {
+      const start = guideBodyInput.selectionStart ?? guideBodyInput.value.length;
+      const end = guideBodyInput.selectionEnd ?? guideBodyInput.value.length;
+      const current = guideBodyInput.value;
+
+      if (insertAfter) {
+        const nextText = current.slice(0, end) + openTag + current.slice(end);
+        guideBodyInput.value = nextText;
+        const pos = end + openTag.length;
+        guideBodyInput.focus();
+        guideBodyInput.setSelectionRange(pos, pos);
+        return;
+      }
+
+      const selected = current.slice(start, end);
+      const replacement = `${openTag}${selected}${closeTag}`;
+      guideBodyInput.value = current.slice(0, start) + replacement + current.slice(end);
+      guideBodyInput.focus();
+      const cursorPos = selected
+        ? start + replacement.length
+        : start + openTag.length;
+      guideBodyInput.setSelectionRange(cursorPos, cursorPos);
+    }
+
+    document.getElementById("addParagraphBtn").addEventListener("click", () => {
+      insertAtCursor("\n\n", "", true);
+    });
+    document.getElementById("underlineBtn").addEventListener("click", () => {
+      insertAtCursor("<u>", "</u>");
+    });
+    document.getElementById("highlightBtn").addEventListener("click", () => {
+      insertAtCursor("<mark>", "</mark>");
+    });
+    document.getElementById("boldBtn").addEventListener("click", () => {
+      insertAtCursor("<b>", "</b>");
+    });
+    document.getElementById("italicBtn").addEventListener("click", () => {
+      insertAtCursor("<i>", "</i>");
+    });
+
+    imageFileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith("image/")) {
+        createStatus.textContent = "Please select a valid image file.";
+        imageFileInput.value = "";
+        return;
+      }
+
+      if (file.size > MAX_IMAGE_BYTES) {
+        createStatus.textContent = "Image too large (max ~650 KB for Firestore).";
+        imageFileInput.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const imgId = `img_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        uploadedImages[imgId] = String(reader.result || "");
+        insertAtCursor(`\n\n[img:${imgId}]\n\n`, "", true);
+        createStatus.textContent = `Image "${file.name}" added.`;
+        imageFileInput.value = "";
+      };
+      reader.onerror = () => {
+        createStatus.textContent = "Failed to read image file.";
+        imageFileInput.value = "";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function isSafeColor(rawColor) {
+      const c = String(rawColor || "").trim();
+      if (/^#[0-9a-fA-F]{3}$/.test(c) || /^#[0-9a-fA-F]{6}$/.test(c)) return c;
+      if (/^[a-zA-Z]{2,20}$/.test(c)) return c;
+      return null;
+    }
+
+    function isSafeImageSrc(src) {
+      const s = String(src || "").trim();
+      return /^data:image\/(png|jpeg|jpg|gif|webp);base64,[a-zA-Z0-9+/=]+$/i.test(s)
+        || /^https?:\/\//i.test(s);
+    }
+
+    function formatInlineRichText(rawLine, imagesMap) {
+      const tokenRegex = /(\[img:[^\]]+\]|<\/?u>|<\/?mark>|<\/?b>|<\/?i>|<color=[^>]+>|<\/color>)/gi;
+      const parts = String(rawLine || "").split(tokenRegex);
+
+      let uOpen = false;
+      let markOpen = false;
+      let boldOpen = false;
+      let italicOpen = false;
+      const colorStack = [];
+      let html = "";
+
+      for (const part of parts) {
+        if (!part) continue;
+        const lower = part.toLowerCase();
+
+        if (lower.startsWith("[img:") && part.endsWith("]")) {
+          const key = part.slice(5, -1).trim();
+          const src = imagesMap && imagesMap[key];
+          if (src && isSafeImageSrc(src)) {
+            html += `<img src="${escapeAttr(src)}" alt="Guide image" class="guide-img" />`;
+          }
+        } else if (lower === "<u>") {
+          if (!uOpen) { uOpen = true; html += "<u>"; }
+        } else if (lower === "</u>") {
+          if (uOpen) { uOpen = false; html += "</u>"; }
+        } else if (lower === "<mark>") {
+          if (!markOpen) { markOpen = true; html += "<mark>"; }
+        } else if (lower === "</mark>") {
+          if (markOpen) { markOpen = false; html += "</mark>"; }
+        } else if (lower === "<b>") {
+          if (!boldOpen) { boldOpen = true; html += "<b>"; }
+        } else if (lower === "</b>") {
+          if (boldOpen) { boldOpen = false; html += "</b>"; }
+        } else if (lower === "<i>") {
+          if (!italicOpen) { italicOpen = true; html += "<i>"; }
+        } else if (lower === "</i>") {
+          if (italicOpen) { italicOpen = false; html += "</i>"; }
+        } else if (lower.startsWith("<color=") && part.endsWith(">")) {
+          const rawVal = part.slice(7, -1).trim().replace(/^["']|["']$/g, "");
+          const safeCol = isSafeColor(rawVal);
+          if (safeCol) {
+            colorStack.push(safeCol);
+            html += `<span style="color:${escapeAttr(safeCol)};">`;
+          }
+        } else if (lower === "</color>") {
+          if (colorStack.length > 0) {
+            colorStack.pop();
+            html += "</span>";
+          }
+        } else {
+          html += escapeHtml(part).replace(/\n/g, "<br>");
+        }
+      }
+
+      while (colorStack.length > 0) { colorStack.pop(); html += "</span>"; }
+      if (italicOpen) html += "</i>";
+      if (boldOpen) html += "</b>";
+      if (markOpen) html += "</mark>";
+      if (uOpen) html += "</u>";
+      return html;
+    }
+
+    function renderGuideBody(guide) {
+      const raw = String(guide.body || guide.content || "");
+      const imagesMap = guide.images && typeof guide.images === "object" ? guide.images : {};
+      const paragraphs = raw.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+
+      if (paragraphs.length === 0) {
+        return `<p></p>`;
+      }
+
+      return paragraphs
+        .map((p) => `<p>${formatInlineRichText(p, imagesMap)}</p>`)
+        .join("");
+    }
 
     function canManageGuide(guide) {
       if (!currentUser) return false;
@@ -357,7 +581,7 @@
             </div>
           </div>
           <div class="guide-meta">By ${escapeHtml(guide.authorName || "Guide Author")}</div>
-          <div class="guide-body">${escapeHtml(guide.body || guide.content || "")}</div>
+          <div class="guide-body">${renderGuideBody(guide)}</div>
         `;
 
         const pinBtn = card.querySelector('[data-action="pin"]');
@@ -401,11 +625,19 @@
       const body = guideBodyInput.value.trim();
       if (!title || !body) return;
 
+      const usedImages = {};
+      Object.entries(uploadedImages).forEach(([key, dataUrl]) => {
+        if (body.includes(`[img:${key}]`)) {
+          usedImages[key] = dataUrl;
+        }
+      });
+
       createStatus.textContent = "Publishing...";
       try {
         await addDoc(collection(db, "guides"), {
           title,
           body,
+          images: usedImages,
           authorName: currentUsername,
           authorUid: currentUser.uid,
           pinned: false,
@@ -454,6 +686,10 @@
       return String(str).replace(/[&<>"']/g, (m) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
     }
   </script>
 </body>
