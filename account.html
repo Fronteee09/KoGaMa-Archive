@@ -20,7 +20,6 @@
       align-items: center;
       padding: 24px;
       color: #ffffff;
-      /* Sfondo blu con raggi dal centro (stile Macedonia del Nord) */
       background-color: #0284c7;
       background-image: repeating-conic-gradient(
         from 0deg at 50% 50%,
@@ -29,7 +28,6 @@
       );
     }
 
-    /* Box centrale */
     .account-box {
       width: 100%;
       max-width: 440px;
@@ -97,7 +95,6 @@
       border-color: #0077d6;
     }
 
-    /* Sezione preferenze */
     .preferences {
       margin-top: 18px;
       padding-top: 14px;
@@ -146,6 +143,11 @@
       background-color: #0284c7;
     }
 
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .back-link {
       display: block;
       text-align: center;
@@ -168,6 +170,12 @@
       border-left: 3px solid #0077d6;
       color: #e2e8f0;
       display: none;
+      word-break: break-word;
+    }
+
+    .status-msg.error {
+      border-left-color: #ef4444;
+      color: #fca5a5;
     }
   </style>
 </head>
@@ -176,7 +184,7 @@
   <main class="account-box">
     <div class="box-header">
       <h1>KoGaMa Archive Account</h1>
-      <p>Create or update your wiki profile</p>
+      <p>Create your wiki account</p>
     </div>
 
     <div class="box-body">
@@ -193,7 +201,7 @@
 
         <div class="form-group">
           <label for="password">Password</label>
-          <input type="password" id="password" name="password" placeholder="Enter your password" required>
+          <input type="password" id="password" name="password" placeholder="At least 6 characters" minlength="6" required>
         </div>
 
         <div class="preferences">
@@ -220,7 +228,7 @@
           </label>
         </div>
 
-        <button type="submit" class="btn-submit">Register / Save</button>
+        <button type="submit" id="submitBtn" class="btn-submit">Register</button>
 
         <div class="status-msg" id="statusMsg"></div>
       </form>
@@ -229,10 +237,14 @@
     </div>
   </main>
 
-  <!-- Firebase SDK via CDN (compatibile con GitHub Pages) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      updateProfile
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDfcQFI--FXBBTROVzaTcOYg3HUyXWJNlg",
@@ -245,17 +257,37 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    const analytics = getAnalytics(app);
+    getAnalytics(app);
+    const auth = getAuth(app);
 
-    // Gestione invio form (salva solo username e preferenze in locale per sicurezza)
     const form = document.getElementById("accountForm");
+    const submitBtn = document.getElementById("submitBtn");
     const statusMsg = document.getElementById("statusMsg");
 
-    form.addEventListener("submit", function (event) {
+    function showMessage(text, isError = false) {
+      statusMsg.style.display = "block";
+      statusMsg.classList.toggle("error", isError);
+      statusMsg.textContent = text;
+    }
+
+    function buildAuthEmail(username, rawEmail) {
+      if (rawEmail) {
+        return rawEmail;
+      }
+      const cleanSlug = username
+        .toLowerCase()
+        .replace(/[^a-z0-9._-]/g, "");
+      const safePart = cleanSlug || "player";
+      return `${safePart}@kogama-archive.local`;
+    }
+
+    form.addEventListener("submit", async function (event) {
       event.preventDefault();
 
       const username = document.getElementById("username").value.trim();
-      const email = document.getElementById("email").value.trim();
+      const rawEmail = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
       const prefs = {
         notifications: document.getElementById("prefNotifications").checked,
         communityUpdates: document.getElementById("prefCommunity").checked,
@@ -263,11 +295,32 @@
         news: document.getElementById("prefNews").checked
       };
 
-      // Non salviamo la password in localStorage o in chiaro
-      localStorage.setItem("kogamaArchiveProfile", JSON.stringify({ username, email, prefs }));
+      const authEmail = buildAuthEmail(username, rawEmail);
 
-      statusMsg.style.display = "block";
-      statusMsg.textContent = `Saved locally for "${username}". Connect Firebase Auth later to handle passwords securely.`;
+      submitBtn.disabled = true;
+      showMessage("Creating account...");
+
+      try {
+        const userCredential = await createUserWithEmailAndPassword(auth, authEmail, password);
+        await updateProfile(userCredential.user, { displayName: username });
+
+        localStorage.setItem(
+          "kogamaArchiveProfile",
+          JSON.stringify({
+            uid: userCredential.user.uid,
+            username,
+            email: rawEmail || null,
+            prefs
+          })
+        );
+
+        showMessage(`Account created for "${username}" (${userCredential.user.email}).`);
+        form.reset();
+      } catch (error) {
+        showMessage(`Error (${error.code}): ${error.message}`, true);
+      } finally {
+        submitBtn.disabled = false;
+      }
     });
   </script>
 
