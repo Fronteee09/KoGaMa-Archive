@@ -15,7 +15,6 @@
       min-height: 100vh;
     }
 
-    /* Barra superiore */
     .account-bar {
       background-color: #0b0e12;
       height: 44px;
@@ -55,7 +54,6 @@
       border-radius: 2px;
     }
 
-    /* Fascia blu e tab */
     .blue-banner {
       background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
       padding: 28px 24px 0 24px;
@@ -83,7 +81,6 @@
     .nav-tabs button:hover { background-color: rgba(255, 255, 255, 0.15); }
     .nav-tabs button.active { background-color: #ffffff; color: #11171f; }
 
-    /* Barra filtri e ricerca */
     .sub-bar {
       background-color: #0b0e12;
       padding: 0 24px;
@@ -141,7 +138,6 @@
       padding: 0 20px;
     }
 
-    /* Pannello pubblicazione solo moderatore */
     .mod-composer {
       display: none;
       background-color: #18202c;
@@ -221,6 +217,21 @@
       resize: vertical;
     }
 
+    .file-box {
+      background-color: #11171f;
+      border: 1px solid #334155;
+      border-radius: 2px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .file-meta-note {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
     .publish-btn {
       background-color: #0077d6;
       color: #ffffff;
@@ -236,7 +247,6 @@
     .publish-btn:hover { background-color: #0284c7; }
     .publish-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* Lista news */
     .news-list {
       display: flex;
       flex-direction: column;
@@ -306,6 +316,33 @@
       white-space: pre-wrap;
     }
 
+    .attachment-box {
+      margin-top: 12px;
+      background-color: #18202c;
+      border: 1px solid #334155;
+      border-radius: 2px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .download-link {
+      background-color: #0284c7;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 2px;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    .download-link:hover { background-color: #0ea5e9; }
+
     .delete-news-btn {
       margin-top: 14px;
       background-color: #dc2626;
@@ -352,10 +389,10 @@
   <header class="blue-banner">
     <nav>
       <ul class="nav-tabs">
-        <li><button id="tabPages">PAGES</button></li>
-        <li><button id="tabCreate">CREATE</button></li>
-        <li><button id="tabMarketplace">MARKETPLACE</button></li>
-        <li><button class="active" id="tabNews">NEWS</button></li>
+        <li><button type="button" id="tabPages">PAGES</button></li>
+        <li><button type="button" id="tabCreate">CREATE</button></li>
+        <li><button type="button" id="tabMarketplace">MARKETPLACE</button></li>
+        <li><button type="button" class="active" id="tabNews">NEWS</button></li>
       </ul>
     </nav>
   </header>
@@ -395,6 +432,14 @@
         <div class="form-row">
           <label for="newsImage">Image Link <span style="color:#94a3b8; font-weight:normal; text-transform:none;">(Optional)</span></label>
           <input type="url" id="newsImage" placeholder="https://...">
+        </div>
+
+        <div class="form-row">
+          <label for="newsFileInput">Upload File <span style="color:#94a3b8; font-weight:normal; text-transform:none;">(Optional — Moderator only, max ~650 KB)</span></label>
+          <div class="file-box">
+            <input type="file" id="newsFileInput" style="font-size:12px; color:#e2e8f0;">
+            <span class="file-meta-note" id="selectedFileNote">No file selected.</span>
+          </div>
         </div>
 
         <div class="form-row">
@@ -439,6 +484,7 @@
     };
 
     const MOD_UID = "jVKd4Kdc7iS0ZUMCN1WVxCEQknE2";
+    const MAX_FILE_BYTES = 650 * 1024;
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -449,12 +495,15 @@
     let allNews = [];
     let activeFilter = "all";
     let selectedCategory = "archive";
+    let uploadedAttachment = null; // { name, type, dataUrl }
 
     const navUsername = document.getElementById("navUsername");
     const navPfp = document.getElementById("navPfp");
     const modBadge = document.getElementById("modBadge");
     const modComposer = document.getElementById("modComposer");
     const newsForm = document.getElementById("newsForm");
+    const newsFileInput = document.getElementById("newsFileInput");
+    const selectedFileNote = document.getElementById("selectedFileNote");
     const publishNewsBtn = document.getElementById("publishNewsBtn");
     const composerStatus = document.getElementById("composerStatus");
     const newsList = document.getElementById("newsList");
@@ -467,7 +516,7 @@
       window.location.href = "create.html";
     });
     document.getElementById("tabMarketplace").addEventListener("click", () => {
-      window.location.href = "index.html";
+      window.location.href = "marketplace.html";
     });
 
     document.querySelectorAll(".cat-btn").forEach((btn) => {
@@ -487,11 +536,51 @@
       });
     });
 
+    newsFileInput.addEventListener("change", (e) => {
+      if (!currentUser || currentUser.uid !== MOD_UID) {
+        newsFileInput.value = "";
+        uploadedAttachment = null;
+        selectedFileNote.textContent = "Only the moderator can attach files.";
+        return;
+      }
+
+      const file = e.target.files[0];
+      if (!file) {
+        uploadedAttachment = null;
+        selectedFileNote.textContent = "No file selected.";
+        return;
+      }
+
+      if (file.size > MAX_FILE_BYTES) {
+        newsFileInput.value = "";
+        uploadedAttachment = null;
+        selectedFileNote.textContent = "File too large (max ~650 KB for Firestore).";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        uploadedAttachment = {
+          name: file.name,
+          type: file.type || "application/octet-stream",
+          dataUrl: ev.target.result
+        };
+        selectedFileNote.textContent = `Attached: ${file.name} (${Math.round(file.size / 1024)} KB)`;
+      };
+      reader.readAsDataURL(file);
+    });
+
     searchInput.addEventListener("input", renderNews);
 
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       isMod = !!(user && user.uid === MOD_UID);
+
+      if (!isMod) {
+        uploadedAttachment = null;
+        newsFileInput.value = "";
+        selectedFileNote.textContent = "No file selected.";
+      }
 
       if (user) {
         let avatarUrl = "withoutprofile.png";
@@ -533,7 +622,7 @@
         const cat = item.category === "kogama" ? "kogama" : "archive";
         if (activeFilter !== "all" && cat !== activeFilter) return false;
         if (!term) return true;
-        const haystack = `${item.title || ""} ${item.body || ""} ${cat === "kogama" ? "kogama announcements" : "archive announcements"}`.toLowerCase();
+        const haystack = `${item.title || ""} ${item.body || ""} ${item.attachmentName || ""} ${cat === "kogama" ? "kogama announcements" : "archive announcements"}`.toLowerCase();
         return haystack.includes(term);
       });
 
@@ -547,6 +636,21 @@
         const cat = item.category === "kogama" ? "kogama" : "archive";
         const catLabel = cat === "kogama" ? "KoGaMa Announcements" : "Archive Announcements";
 
+        const isImageAttachment =
+          item.attachmentData &&
+          typeof item.attachmentData === "string" &&
+          item.attachmentData.startsWith("data:image/");
+
+        const attachmentHtml = item.attachmentData
+          ? `
+            ${isImageAttachment ? `<img src="${escapeHtml(item.attachmentData)}" alt="${escapeHtml(item.attachmentName || "Attachment")}" class="news-image">` : ""}
+            <div class="attachment-box">
+              <span><strong>File:</strong> ${escapeHtml(item.attachmentName || "download")}</span>
+              <a class="download-link" href="${escapeHtml(item.attachmentData)}" download="${escapeHtml(item.attachmentName || "file")}">Download File</a>
+            </div>
+          `
+          : "";
+
         const card = document.createElement("article");
         card.className = "news-card";
         card.innerHTML = `
@@ -557,6 +661,7 @@
           <h3 class="news-title">${escapeHtml(item.title || "Untitled")}</h3>
           ${item.imageUrl ? `<img src="${escapeHtml(item.imageUrl)}" alt="News image" class="news-image">` : ""}
           <p class="news-body">${escapeHtml(item.body || "")}</p>
+          ${attachmentHtml}
           ${isMod ? '<button type="button" class="delete-news-btn">Delete News</button>' : ""}
         `;
 
@@ -599,6 +704,9 @@
           title,
           body,
           imageUrl: imageUrl || "",
+          attachmentName: uploadedAttachment ? uploadedAttachment.name : "",
+          attachmentType: uploadedAttachment ? uploadedAttachment.type : "",
+          attachmentData: uploadedAttachment ? uploadedAttachment.dataUrl : "",
           category: selectedCategory,
           authorName: currentUser.displayName || "Moderator",
           authorUid: currentUser.uid,
@@ -606,6 +714,8 @@
         });
 
         newsForm.reset();
+        uploadedAttachment = null;
+        selectedFileNote.textContent = "No file selected.";
         composerStatus.textContent = "News published!";
         await loadNews();
       } catch (err) {
