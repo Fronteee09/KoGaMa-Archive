@@ -116,7 +116,6 @@
       gap: 16px;
     }
 
-    /* Schermata Teams stile screenshot */
     .teams-screen {
       width: 100%;
       background-color: #6bb5e8;
@@ -245,7 +244,6 @@
       white-space: nowrap;
     }
 
-    /* Opzione cambio chat centrata */
     .channel-switcher {
       display: flex;
       gap: 6px;
@@ -276,7 +274,6 @@
       color: #ffffff;
     }
 
-    /* Box chat scuro ma leggermente trasparente centrato */
     .chat-box {
       width: 460px;
       max-width: 100%;
@@ -323,7 +320,7 @@
       font-weight: bold;
     }
 
-    .chat-team-tag {
+    .chat-mode-tag {
       font-weight: bold;
     }
 
@@ -351,8 +348,8 @@
       background-color: rgba(20, 24, 30, 0.78);
     }
 
-    .scope-btn {
-      min-width: 70px;
+    .mode-btn {
+      min-width: 74px;
       background-color: #2f353d;
       color: #f8fafc;
       border: none;
@@ -364,13 +361,8 @@
       white-space: nowrap;
     }
 
-    .scope-btn:hover:not(:disabled) {
+    .mode-btn:hover {
       background-color: #3e4652;
-    }
-
-    .scope-btn:disabled {
-      opacity: 0.85;
-      cursor: default;
     }
 
     .chat-input {
@@ -486,7 +478,7 @@
       </div>
 
       <form class="chat-input-row" id="chatForm">
-        <button type="button" class="scope-btn" id="scopeBtn">[ All ]</button>
+        <button type="button" class="mode-btn" id="modeBtn">[ All ]</button>
         <input
           type="text"
           class="chat-input"
@@ -586,7 +578,8 @@
     let currentUsername = "Player1";
     let selectedTeam = "none";
     let activeChannel = "general-chat";
-    let messageScope = "all";
+    // "all" | "say" | "team" (team valido solo in war4-battle-organization e two-players-thron)
+    let chatMode = "all";
     let unsubMessages = null;
     let teamCounts = { green: 0, yellow: 0, red: 0, blue: 0 };
 
@@ -603,7 +596,7 @@
     const unbanUserBtn = document.getElementById("unbanUserBtn");
     const modBanStatus = document.getElementById("modBanStatus");
     const chatMessages = document.getElementById("chatMessages");
-    const scopeBtn = document.getElementById("scopeBtn");
+    const modeBtn = document.getElementById("modeBtn");
     const chatForm = document.getElementById("chatForm");
     const chatInput = document.getElementById("chatInput");
 
@@ -759,33 +752,50 @@
       if (selectedTeam !== "none") {
         if (teamCounts[selectedTeam] > 0) teamCounts[selectedTeam] -= 1;
         selectedTeam = "none";
-        if (messageScope === "team") messageScope = "all";
+        if (chatMode === "team") chatMode = "all";
         updateTeamUI();
-        updateScopeButton();
+        updateModeButton();
         subscribeMessages();
       }
     });
 
-    function updateScopeButton() {
+    function normalizeModeForChannel() {
       const supportsTeam = TEAM_CHAT_CHANNELS.has(activeChannel);
-      if (!supportsTeam) {
-        messageScope = "all";
-        scopeBtn.textContent = "[ All ]";
-        scopeBtn.disabled = true;
-      } else {
-        scopeBtn.disabled = false;
-        scopeBtn.textContent = messageScope === "team" ? "[ Team ]" : "[ All ]";
+      if (!supportsTeam && chatMode === "team") {
+        chatMode = "all";
       }
     }
 
-    scopeBtn.addEventListener("click", () => {
-      if (!TEAM_CHAT_CHANNELS.has(activeChannel)) return;
-      if (messageScope === "all" && selectedTeam === "none") {
-        alert("Select a team first to use [ Team ].");
-        return;
+    function updateModeButton() {
+      normalizeModeForChannel();
+      if (chatMode === "say") {
+        modeBtn.textContent = "[ Say ]";
+      } else if (chatMode === "team") {
+        modeBtn.textContent = "[ Team ]";
+      } else {
+        modeBtn.textContent = "[ All ]";
       }
-      messageScope = messageScope === "all" ? "team" : "all";
-      updateScopeButton();
+    }
+
+    modeBtn.addEventListener("click", () => {
+      const supportsTeam = TEAM_CHAT_CHANNELS.has(activeChannel);
+      if (supportsTeam) {
+        if (chatMode === "all") {
+          chatMode = "say";
+        } else if (chatMode === "say") {
+          if (selectedTeam === "none") {
+            alert("Select a team first to use [ Team ].");
+            chatMode = "all";
+          } else {
+            chatMode = "team";
+          }
+        } else {
+          chatMode = "all";
+        }
+      } else {
+        chatMode = chatMode === "all" ? "say" : "all";
+      }
+      updateModeButton();
       subscribeMessages();
     });
 
@@ -794,10 +804,8 @@
         activeChannel = btn.dataset.channel;
         document.querySelectorAll(".channel-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        if (!TEAM_CHAT_CHANNELS.has(activeChannel)) {
-          messageScope = "all";
-        }
-        updateScopeButton();
+        normalizeModeForChannel();
+        updateModeButton();
         subscribeMessages();
       });
     });
@@ -911,22 +919,34 @@
       return html;
     }
 
+    function getMessageMode(msg) {
+      if (msg.mode === "say" || msg.mode === "team" || msg.mode === "all") {
+        return msg.mode;
+      }
+      return msg.scope === "team" ? "team" : "all";
+    }
+
     function renderMessageRow(msg) {
       const teamKey = ["green", "yellow", "red", "blue"].includes(msg.team) ? msg.team : "none";
       const authorColor = TEAM_COLORS[teamKey] || TEAM_COLORS.blue;
-      const isTeamScope = msg.scope === "team" && TEAM_CHAT_CHANNELS.has(msg.channel);
+      const msgMode = getMessageMode(msg);
+      const isTeamMsg = msgMode === "team" && TEAM_CHAT_CHANNELS.has(msg.channel);
+      const isSayMsg = msgMode === "say";
       const authorName = stripEmojis(msg.authorName || "Player1") || "Player1";
       const displayBody = msg.censored ? "[Message censored]" : (msg.text || "");
+
+      let tagHtml = "";
+      if (isTeamMsg) {
+        tagHtml = ` <span class="chat-mode-tag" style="color:${escapeAttr(authorColor)};">(Team)</span>`;
+      } else if (isSayMsg) {
+        tagHtml = ` <span class="chat-mode-tag" style="color:${escapeAttr(authorColor)};">(Say)</span>`;
+      }
 
       const line = document.createElement("div");
       line.className = "chat-line";
       line.innerHTML = `
         <div class="chat-line-content">
-          <span class="chat-author" style="color:${escapeAttr(authorColor)};">[${escapeHtml(authorName)}]</span>${
-            isTeamScope
-              ? ` <span class="chat-team-tag" style="color:${escapeAttr(authorColor)};">(Team)</span>`
-              : ""
-          }: <span>${formatRichChatText(displayBody)}</span>
+          <span class="chat-author" style="color:${escapeAttr(authorColor)};">[${escapeHtml(authorName)}]</span>${tagHtml}: <span>${formatRichChatText(displayBody)}</span>
         </div>
         ${isMod ? `<button type="button" class="del-msg-btn" title="Delete message">Del</button>` : ""}
       `;
@@ -965,14 +985,15 @@
           return ta - tb;
         });
 
+        const supportsTeam = TEAM_CHAT_CHANNELS.has(activeChannel);
+
         const visible = docs.filter((m) => {
-          if (!TEAM_CHAT_CHANNELS.has(activeChannel)) {
-            return m.scope !== "team";
+          const msgMode = getMessageMode(m);
+          if (msgMode === "team") {
+            if (!supportsTeam) return false;
+            return selectedTeam !== "none" && m.team === selectedTeam;
           }
-          if (messageScope === "team") {
-            return m.scope === "team" && selectedTeam !== "none" && m.team === selectedTeam;
-          }
-          if (m.scope === "team") {
+          if (chatMode === "team" && supportsTeam) {
             return selectedTeam !== "none" && m.team === selectedTeam;
           }
           return true;
@@ -1028,10 +1049,9 @@
         return;
       }
 
-      const supportsTeam = TEAM_CHAT_CHANNELS.has(activeChannel);
-      const effectiveScope = supportsTeam && messageScope === "team" ? "team" : "all";
-
-      if (effectiveScope === "team" && selectedTeam === "none") {
+      normalizeModeForChannel();
+      const effectiveMode = chatMode;
+      if (effectiveMode === "team" && selectedTeam === "none") {
         alert("Select a team first to send a [ Team ] message.");
         return;
       }
@@ -1043,7 +1063,8 @@
       try {
         await addDoc(collection(db, "chats"), {
           channel: activeChannel,
-          scope: effectiveScope,
+          mode: effectiveMode,
+          scope: effectiveMode === "team" ? "team" : "all",
           team: selectedTeam,
           authorName: senderName,
           authorUid: senderUid,
@@ -1092,7 +1113,7 @@
       return escapeHtml(str);
     }
 
-    updateScopeButton();
+    updateModeButton();
     updateTeamUI();
     refreshTeamsSnapshot();
     subscribeMessages();
