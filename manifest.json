@@ -1,0 +1,25 @@
+{
+  "name": "KoGaMa Archive",
+  "short_name": "KoGaMa Archive",
+  "description": "KoGaMa Archive — Pages, Community, News and Guides.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0e12",
+  "theme_color": "#0284c7",
+  "icons": [
+    {
+      "src": "kogamaarchive.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "kogamaarchive.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
