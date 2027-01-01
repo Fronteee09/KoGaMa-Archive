@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KoGaMa Archive — Create Post</title>
+  <link rel="icon" type="image/png" href="kogamaarchive.png">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: #425263;
+      color: #ffffff;
+      min-height: 100vh;
+    }
+
+    .account-bar {
+      background-color: #0b0e12;
+      height: 44px;
+      padding: 0 24px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .account-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .pfp {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #facc15;
+      background-color: #334155;
+    }
+
+    .blue-banner {
+      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+      padding: 28px 24px 0 24px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      list-style: none;
+    }
+
+    .nav-tabs a {
+      display: inline-block;
+      text-decoration: none;
+      color: #ffffff;
+      padding: 14px 24px;
+      font-size: 14px;
+      font-weight: bold;
+      text-transform: uppercase;
+      border-radius: 6px 6px 0 0;
+    }
+
+    .nav-tabs a:hover { background-color: rgba(255, 255, 255, 0.15); }
+    .nav-tabs a.active { background-color: #ffffff; color: #11171f; }
+
+    .container {
+      max-width: 720px;
+      margin: 28px auto;
+      padding: 0 20px;
+    }
+
+    .editor-box {
+      background-color: #18202c;
+      border: 2px solid #0b0e12;
+      padding: 24px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .editor-box h1 {
+      font-size: 18px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #0077d6;
+    }
+
+    .form-group { margin-bottom: 16px; }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="url"],
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #334155;
+      border-radius: 2px;
+      background-color: #ffffff;
+      color: #11171f;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .form-group textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    .img-options {
+      background-color: #11171f;
+      border: 1px solid #263240;
+      padding: 12px;
+    }
+
+    .preview-wrap {
+      margin-top: 10px;
+      width: 100%;
+      max-height: 220px;
+      background-color: #8a8f96;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .preview-wrap img {
+      max-width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      display: none;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 12px;
+      background-color: #0077d6;
+      color: #ffffff;
+      border: none;
+      border-radius: 2px;
+      font-size: 14px;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-submit:hover { background-color: #0284c7; }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .status-msg {
+      margin-top: 14px;
+      padding: 10px 12px;
+      font-size: 13px;
+      background-color: #11171f;
+      border-left: 3px solid #0077d6;
+      display: none;
+    }
+
+    .status-msg.error { border-left-color: #ef4444; color: #fca5a5; }
+  </style>
+</head>
+<body>
+
+  <div class="account-bar">
+    <a href="account.html" class="account-link">
+      <span id="navUsername">Account</span>
+      <img src="withoutprofile.png" alt="Profile" class="pfp">
+    </a>
+  </div>
+
+  <header class="blue-banner">
+    <nav>
+      <ul class="nav-tabs">
+        <li><a href="index.html">PAGES</a></li>
+        <li><a href="create.html" class="active">CREATE</a></li>
+        <li><a href="index.html#marketplace">MARKETPLACE</a></li>
+        <li><a href="index.html#news">NEWS</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="editor-box">
+      <h1>Create Archive Page</h1>
+
+      <form id="createForm">
+        <div class="form-group">
+          <label for="title">Title</label>
+          <input type="text" id="title" placeholder="Enter page title..." maxlength="100" required>
+        </div>
+
+        <div class="form-group">
+          <label for="body">Body text</label>
+          <textarea id="body" placeholder="Write the archive content here..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Cover Image (Link or Upload from Device)</label>
+          <div class="img-options">
+            <input type="url" id="imageUrl" placeholder="Paste image URL (https://...)">
+            <div style="margin: 10px 0; font-size: 11px; color: #94a3b8; text-align: center;">OR</div>
+            <input type="file" id="imageFile" accept="image/*" style="font-size: 12px; color: #cbd5e1;">
+            <div class="preview-wrap">
+              <span id="previewPlaceholder" style="color:#1e293b; font-size:12px; font-weight:bold;">Preview</span>
+              <img id="previewImg" alt="Cover preview">
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn-submit">Publish Page</button>
+        <div class="status-msg" id="statusMsg"></div>
+      </form>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDfcQFI--FXBBTROVzaTcOYg3HUyXWJNlg",
+      authDomain: "teenagersitacardcomments.firebaseapp.com",
+      projectId: "teenagersitacardcomments",
+      storageBucket: "teenagersitacardcomments.firebasestorage.app",
+      messagingSenderId: "93806406823",
+      appId: "1:93806406823:web:74aaf1d240705293d0ff82",
+      measurementId: "G-3BWXXT2L03"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let uploadedDataUrl = "";
+
+    const navUsername = document.getElementById("navUsername");
+    const form = document.getElementById("createForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const imageUrlInput = document.getElementById("imageUrl");
+    const imageFileInput = document.getElementById("imageFile");
+    const previewImg = document.getElementById("previewImg");
+    const previewPlaceholder = document.getElementById("previewPlaceholder");
+
+    function showMessage(text, isError = false) {
+      statusMsg.style.display = "block";
+      statusMsg.classList.toggle("error", isError);
+      statusMsg.textContent = text;
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (user) {
+        navUsername.textContent = user.displayName || "Account";
+      } else {
+        navUsername.textContent = "Sign in";
+        showMessage("You must be signed in on account.html to publish a page.", true);
+      }
+    });
+
+    // Anteprima da link
+    imageUrlInput.addEventListener("input", () => {
+      const url = imageUrlInput.value.trim();
+      if (url) {
+        uploadedDataUrl = "";
+        previewImg.src = url;
+        previewImg.style.display = "block";
+        previewPlaceholder.style.display = "none";
+      } else if (!uploadedDataUrl) {
+        previewImg.style.display = "none";
+        previewPlaceholder.style.display = "block";
+      }
+    });
+
+    // Caricamento e compressione file dal dispositivo (max 800px) per Firestore
+    imageFileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const MAX_W = 800;
+          const scale = img.width > MAX_W ? MAX_W / img.width : 1;
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          uploadedDataUrl = canvas.toDataURL("image/jpeg", 0.72);
+          imageUrlInput.value = "";
+          previewImg.src = uploadedDataUrl;
+          previewImg.style.display = "block";
+          previewPlaceholder.style.display = "none";
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) {
+        showMessage("Please log in on account.html before publishing.", true);
+        return;
+      }
+
+      const title = document.getElementById("title").value.trim();
+      const body = document.getElementById("body").value.trim();
+      const coverImage = uploadedDataUrl || imageUrlInput.value.trim() || "";
+
+      submitBtn.disabled = true;
+      showMessage("Publishing...");
+
+      try {
+        const docRef = await addDoc(collection(db, "pages"), {
+          title,
+          body,
+          coverImage,
+          authorUid: currentUser.uid,
+          authorName: currentUser.displayName || "Player",
+          likes: [],
+          deleted: false,
+          createdAt: serverTimestamp()
+        });
+
+        window.location.href = `post.html?id=${docRef.id}`;
+      } catch (err) {
+        showMessage(`Error (${err.code}): ${err.message}`, true);
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
