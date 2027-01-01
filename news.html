@@ -414,6 +414,7 @@
         <li><button type="button" id="tabMarketplace">MARKETPLACE</button></li>
         <li><button type="button" class="active" id="tabNews">NEWS</button></li>
         <li><button type="button" id="tabGuides">GUIDES</button></li>
+        <li><button type="button" id="tabChats">CHATS</button></li>
       </ul>
     </nav>
   </header>
@@ -546,6 +547,9 @@
     });
     document.getElementById("tabGuides").addEventListener("click", () => {
       window.location.href = "guides.html";
+    });
+    document.getElementById("tabChats").addEventListener("click", () => {
+      window.location.href = "chats.html";
     });
 
     document.querySelectorAll(".cat-btn").forEach((btn) => {
