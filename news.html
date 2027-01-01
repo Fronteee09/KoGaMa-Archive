@@ -393,6 +393,7 @@
         <li><button type="button" id="tabCreate">CREATE</button></li>
         <li><button type="button" id="tabMarketplace">MARKETPLACE</button></li>
         <li><button type="button" class="active" id="tabNews">NEWS</button></li>
+        <li><button type="button" id="tabGuides">GUIDES</button></li>
       </ul>
     </nav>
   </header>
@@ -495,7 +496,7 @@
     let allNews = [];
     let activeFilter = "all";
     let selectedCategory = "archive";
-    let uploadedAttachment = null; // { name, type, dataUrl }
+    let uploadedAttachment = null;
 
     const navUsername = document.getElementById("navUsername");
     const navPfp = document.getElementById("navPfp");
@@ -517,6 +518,12 @@
     });
     document.getElementById("tabMarketplace").addEventListener("click", () => {
       window.location.href = "marketplace.html";
+    });
+    document.getElementById("tabNews").addEventListener("click", () => {
+      window.location.href = "news.html";
+    });
+    document.getElementById("tabGuides").addEventListener("click", () => {
+      window.location.href = "guides.html";
     });
 
     document.querySelectorAll(".cat-btn").forEach((btn) => {
