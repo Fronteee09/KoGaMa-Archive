@@ -19,7 +19,7 @@
       justify-content: center;
       align-items: center;
       padding: 24px;
-      color: #ffffff;
+      color: #11171f;
       background-color: #0284c7;
       background-image: repeating-conic-gradient(
         from 0deg at 50% 50%,
@@ -30,35 +30,38 @@
 
     .account-box {
       width: 100%;
-      max-width: 470px;
-      background-color: #18202c;
+      max-width: 500px;
+      background-color: #f8fafc;
       border: 2px solid #0b0e12;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      border-radius: 10px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
     }
 
     .box-header {
       background-color: #0b0e12;
-      padding: 16px 20px;
+      color: #ffffff;
+      padding: 18px 22px;
       text-align: center;
-      border-bottom: 3px solid #0077d6;
+      border-bottom: 3px solid #0284c7;
     }
 
     .box-header h1 {
-      font-size: 18px;
+      font-size: 20px;
       text-transform: uppercase;
-      letter-spacing: 1px;
+      letter-spacing: 0.6px;
     }
 
     .box-header p {
       font-size: 12px;
-      color: #94a3b8;
+      color: #cbd5e1;
       margin-top: 4px;
     }
 
     .mode-tabs {
       display: flex;
-      background-color: #11171f;
-      border-bottom: 1px solid #263240;
+      background-color: #e2e8f0;
+      border-bottom: 1px solid #cbd5e1;
     }
 
     .mode-tabs button {
@@ -66,7 +69,7 @@
       padding: 11px;
       background: transparent;
       border: none;
-      color: #94a3b8;
+      color: #475569;
       font-size: 12px;
       font-weight: bold;
       text-transform: uppercase;
@@ -74,9 +77,9 @@
     }
 
     .mode-tabs button.active {
-      background-color: #18202c;
-      color: #ffffff;
-      border-bottom: 2px solid #0077d6;
+      background-color: #f8fafc;
+      color: #0f172a;
+      border-bottom: 2px solid #0284c7;
     }
 
     .box-body {
@@ -92,12 +95,12 @@
       font-size: 12px;
       font-weight: bold;
       text-transform: uppercase;
-      color: #cbd5e1;
+      color: #1e293b;
       margin-bottom: 6px;
     }
 
     .form-group .optional-tag {
-      color: #94a3b8;
+      color: #64748b;
       font-weight: normal;
       text-transform: none;
     }
@@ -110,8 +113,8 @@
     .form-group textarea {
       width: 100%;
       padding: 10px 12px;
-      border: 1px solid #334155;
-      border-radius: 2px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
       background-color: #ffffff;
       color: #11171f;
       font-size: 14px;
@@ -120,17 +123,18 @@
 
     .form-group input:focus,
     .form-group textarea:focus {
-      outline: 2px solid #0077d6;
-      border-color: #0077d6;
+      outline: 2px solid #0284c7;
+      border-color: #0284c7;
     }
 
     .avatar-picker {
       display: flex;
       align-items: center;
       gap: 14px;
-      background-color: #11171f;
-      border: 1px solid #263240;
-      padding: 10px;
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
     }
 
     .avatar-preview {
@@ -138,8 +142,8 @@
       height: 56px;
       border-radius: 50%;
       object-fit: cover;
-      border: 2px solid #facc15;
-      background-color: #334155;
+      border: 2px solid #0284c7;
+      background-color: #e2e8f0;
       flex-shrink: 0;
     }
 
@@ -150,17 +154,20 @@
       gap: 8px;
     }
 
-    .preferences {
-      margin-top: 18px;
+    .preferences,
+    .edit-panel,
+    .mod-panel {
+      margin-top: 16px;
       padding-top: 14px;
-      border-top: 1px solid #263240;
+      border-top: 1px solid #cbd5e1;
     }
 
     .preferences h2,
+    .edit-panel h2,
     .mod-panel h2 {
       font-size: 12px;
       text-transform: uppercase;
-      color: #e2e8f0;
+      color: #1e293b;
       margin-bottom: 10px;
     }
 
@@ -170,25 +177,25 @@
       gap: 10px;
       margin-bottom: 8px;
       font-size: 13px;
-      color: #cbd5e1;
+      color: #334155;
       cursor: pointer;
     }
 
     .checkbox-item input[type="checkbox"] {
       width: 16px;
       height: 16px;
-      accent-color: #0077d6;
+      accent-color: #0284c7;
       cursor: pointer;
     }
 
     .btn-submit {
       width: 100%;
-      margin-top: 16px;
+      margin-top: 12px;
       padding: 12px;
-      background-color: #0077d6;
+      background-color: #0284c7;
       color: #ffffff;
       border: none;
-      border-radius: 2px;
+      border-radius: 6px;
       font-size: 14px;
       font-weight: bold;
       text-transform: uppercase;
@@ -196,7 +203,7 @@
     }
 
     .btn-submit:hover {
-      background-color: #0284c7;
+      background-color: #0369a1;
     }
 
     .btn-submit:disabled {
@@ -207,11 +214,11 @@
     .btn-danger {
       width: 100%;
       margin-top: 10px;
-      padding: 10px;
+      padding: 11px;
       background-color: #dc2626;
       color: #ffffff;
       border: none;
-      border-radius: 2px;
+      border-radius: 6px;
       font-size: 13px;
       font-weight: bold;
       text-transform: uppercase;
@@ -224,12 +231,12 @@
 
     .btn-logout {
       width: 100%;
-      margin-top: 14px;
-      padding: 10px;
-      background-color: #334155;
-      color: #ffffff;
-      border: none;
-      border-radius: 2px;
+      margin-top: 12px;
+      padding: 11px;
+      background-color: #e2e8f0;
+      color: #0f172a;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
       font-size: 13px;
       font-weight: bold;
       text-transform: uppercase;
@@ -237,7 +244,7 @@
     }
 
     .btn-logout:hover {
-      background-color: #475569;
+      background-color: #cbd5e1;
     }
 
     .profile-view,
@@ -246,50 +253,74 @@
       display: none;
     }
 
-    .profile-header {
+    /* Card account chiara quando sei loggato */
+    .account-card {
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 18px;
       display: flex;
       align-items: center;
-      gap: 14px;
-      background-color: #11171f;
-      border: 1px solid #263240;
-      padding: 14px;
-      margin-bottom: 14px;
+      gap: 16px;
+      margin-bottom: 12px;
     }
 
-    .profile-info {
-      font-size: 13px;
-      line-height: 1.6;
+    .account-card-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #0284c7;
+      background-color: #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    .account-card-details {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .account-card-tag {
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      color: #0284c7;
+      margin-bottom: 2px;
+    }
+
+    .account-card-name {
+      font-size: 20px;
+      font-weight: bold;
+      color: #0f172a;
       word-break: break-word;
     }
 
-    .mod-badge {
-      display: none;
-      background-color: #facc15;
-      color: #11171f;
-      font-size: 11px;
+    .account-card-role {
+      font-size: 13px;
       font-weight: bold;
-      padding: 2px 6px;
-      border-radius: 2px;
-      margin-left: 6px;
-      vertical-align: middle;
+      color: #475569;
+      margin-top: 2px;
     }
 
-    .mod-panel {
-      margin-top: 18px;
-      padding-top: 14px;
-      border-top: 1px solid #263240;
+    .account-card-meta {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 6px;
+      word-break: break-all;
     }
 
     .ban-box {
-      background-color: #2a1215;
+      background-color: #fef2f2;
       border: 2px solid #dc2626;
+      border-radius: 8px;
       padding: 16px;
       font-size: 13px;
       line-height: 1.5;
+      color: #7f1d1d;
     }
 
     .ban-box h2 {
-      color: #fca5a5;
+      color: #b91c1c;
       font-size: 15px;
       text-transform: uppercase;
       margin-bottom: 8px;
@@ -298,31 +329,34 @@
     .back-link {
       display: block;
       text-align: center;
-      margin-top: 14px;
-      color: #94a3b8;
+      margin-top: 16px;
+      color: #334155;
       text-decoration: none;
-      font-size: 12px;
+      font-size: 13px;
+      font-weight: bold;
     }
 
     .back-link:hover {
-      color: #ffffff;
+      color: #0284c7;
       text-decoration: underline;
     }
 
     .status-msg {
       margin-top: 12px;
-      padding: 8px 10px;
+      padding: 9px 12px;
       font-size: 12px;
-      background-color: #11171f;
-      border-left: 3px solid #0077d6;
-      color: #e2e8f0;
+      border-radius: 6px;
+      background-color: #e0f2fe;
+      border-left: 3px solid #0284c7;
+      color: #0c4a6e;
       display: none;
       word-break: break-word;
     }
 
     .status-msg.error {
-      border-left-color: #ef4444;
-      color: #fca5a5;
+      background-color: #fee2e2;
+      border-left-color: #dc2626;
+      color: #991b1b;
     }
   </style>
 </head>
@@ -330,8 +364,8 @@
 
   <main class="account-box">
     <div class="box-header">
-      <h1>KoGaMa Archive Account</h1>
-      <p id="headerSubtitle">Create or sign in to your wiki profile</p>
+      <h1 id="mainTitle">Your Account</h1>
+      <p id="headerSubtitle">KoGaMa Archive Profile</p>
     </div>
 
     <div class="mode-tabs" id="modeTabs">
@@ -362,7 +396,7 @@
             <img src="withoutprofile.png" alt="Avatar preview" class="avatar-preview" id="formAvatarPreview">
             <div class="avatar-controls">
               <input type="url" id="avatarUrl" placeholder="Paste image link (https://...)">
-              <input type="file" id="avatarFile" accept="image/*" style="font-size: 11px; color: #cbd5e1;">
+              <input type="file" id="avatarFile" accept="image/*" style="font-size: 11px; color: #334155;">
             </div>
           </div>
         </div>
@@ -394,41 +428,42 @@
         <button type="submit" id="submitBtn" class="btn-submit">Register</button>
       </form>
 
+      <!-- Vista Account Loggato (chiara) -->
       <div class="profile-view" id="profileView">
-        <div class="profile-header">
-          <img src="withoutprofile.png" alt="Profile picture" class="avatar-preview" id="profileAvatar">
-          <div class="profile-info">
-            <div>
-              <strong>Username:</strong>
-              <span id="profileUsername">-</span>
-              <span class="mod-badge" id="modBadge">MOD</span>
-            </div>
-            <div><strong>Email:</strong> <span id="profileEmail">-</span></div>
-            <div><strong>UID:</strong> <span id="profileUid" style="font-size:11px; color:#94a3b8;">-</span></div>
+        <div class="account-card">
+          <img src="withoutprofile.png" alt="Profile picture" class="account-card-avatar" id="profileAvatar">
+          <div class="account-card-details">
+            <div class="account-card-tag">Logged in account</div>
+            <div class="account-card-name" id="profileUsername">-</div>
+            <div class="account-card-role" id="profileRole">Member</div>
+            <div class="account-card-meta" id="profileMeta">-</div>
           </div>
         </div>
 
-        <div class="form-group">
-          <label for="editUsernameInput">Edit Username</label>
-          <input type="text" id="editUsernameInput" placeholder="New username">
-        </div>
+        <button type="button" id="logoutBtn" class="btn-logout">Log out</button>
 
-        <div class="form-group">
-          <label>Profile Picture <span class="optional-tag">(Set or Change — Link or Upload)</span></label>
-          <div class="avatar-picker">
-            <img src="withoutprofile.png" alt="New avatar preview" class="avatar-preview" id="editAvatarPreview">
-            <div class="avatar-controls">
-              <input type="url" id="editAvatarUrl" placeholder="Paste image link (https://...)">
-              <input type="file" id="editAvatarFile" accept="image/*" style="font-size: 11px; color: #cbd5e1;">
+        <div class="edit-panel">
+          <h2>Edit Your Account &amp; Picture</h2>
+          <div class="form-group">
+            <label for="editUsernameInput">Username</label>
+            <input type="text" id="editUsernameInput" placeholder="Your username">
+          </div>
+          <div class="form-group">
+            <label>Profile Picture <span class="optional-tag">(Link or Upload)</span></label>
+            <div class="avatar-picker">
+              <img src="withoutprofile.png" alt="New avatar preview" class="avatar-preview" id="editAvatarPreview">
+              <div class="avatar-controls">
+                <input type="url" id="editAvatarUrl" placeholder="Paste image link (https://...)">
+                <input type="file" id="editAvatarFile" accept="image/*" style="font-size: 11px; color: #334155;">
+              </div>
             </div>
           </div>
+          <button type="button" class="btn-submit" id="saveProfileBtn">Save Changes</button>
         </div>
-
-        <button type="button" class="btn-submit" id="saveProfileBtn" style="margin-top: 6px; padding: 10px; font-size: 13px;">Save Profile Changes</button>
 
         <div class="preferences">
-          <h2>Saved Preferences</h2>
-          <div id="profilePrefs" style="font-size: 13px; color: #cbd5e1; line-height: 1.6;"></div>
+          <h2>Preferences</h2>
+          <div id="profilePrefs" style="font-size: 13px; color: #334155; line-height: 1.6;"></div>
         </div>
 
         <div class="mod-panel" id="modBanPanel">
@@ -448,15 +483,15 @@
           <button type="button" class="btn-danger" id="applyBanBtn">Ban User</button>
         </div>
 
-        <button type="button" id="logoutBtn" class="btn-logout">Log out</button>
-        <a href="index.html" class="back-link" id="homeLink">&larr; Back to Home</a>
+        <a href="index.html" class="back-link">&larr; Back to Home</a>
       </div>
 
+      <!-- Vista Blocco Utente Bannato -->
       <div class="ban-view" id="banView">
         <div class="ban-box">
           <h2>Account Temporarily Banned</h2>
           <p id="banDetails"></p>
-          <p style="margin-top:8px; color:#fca5a5; font-size:12px;">
+          <p style="margin-top:8px; font-size:12px;">
             You cannot log out or switch accounts while banned. You can only send a message to the moderator.
           </p>
 
@@ -520,6 +555,8 @@
     let editAvatarData = "";
     let justAuthed = false;
 
+    const mainTitle = document.getElementById("mainTitle");
+    const headerSubtitle = document.getElementById("headerSubtitle");
     const modeTabs = document.getElementById("modeTabs");
     const tabRegister = document.getElementById("tabRegister");
     const tabLogin = document.getElementById("tabLogin");
@@ -528,7 +565,6 @@
     const prefsSection = document.getElementById("prefsSection");
     const submitBtn = document.getElementById("submitBtn");
     const statusMsg = document.getElementById("statusMsg");
-    const headerSubtitle = document.getElementById("headerSubtitle");
     const guestBackLink = document.getElementById("guestBackLink");
 
     const profileView = document.getElementById("profileView");
@@ -536,10 +572,9 @@
     const editAvatarPreview = document.getElementById("editAvatarPreview");
     const editUsernameInput = document.getElementById("editUsernameInput");
     const profileUsername = document.getElementById("profileUsername");
-    const profileEmail = document.getElementById("profileEmail");
-    const profileUid = document.getElementById("profileUid");
+    const profileRole = document.getElementById("profileRole");
+    const profileMeta = document.getElementById("profileMeta");
     const profilePrefs = document.getElementById("profilePrefs");
-    const modBadge = document.getElementById("modBadge");
     const modBanPanel = document.getElementById("modBanPanel");
     const logoutBtn = document.getElementById("logoutBtn");
 
@@ -651,23 +686,25 @@
       }
 
       if (!user) {
+        mainTitle.textContent = "Your Account";
+        headerSubtitle.textContent = "Create or sign in to your KoGaMa Archive profile";
         modeTabs.style.display = "flex";
         form.style.display = "block";
         profileView.style.display = "none";
         banView.style.display = "none";
         guestBackLink.style.display = "block";
-        headerSubtitle.textContent = "Create or sign in to your wiki profile";
         return;
       }
 
       const activeBan = await checkActiveBan(user.uid);
       if (activeBan) {
+        mainTitle.textContent = "Account Restricted";
+        headerSubtitle.textContent = "Temporary restriction active";
         modeTabs.style.display = "none";
         form.style.display = "none";
         profileView.style.display = "none";
         guestBackLink.style.display = "none";
         banView.style.display = "block";
-        headerSubtitle.textContent = "Account restricted";
 
         const expDate = new Date(activeBan.expiresAt).toLocaleString();
         banDetails.innerHTML = `
@@ -678,12 +715,13 @@
         return;
       }
 
+      mainTitle.textContent = "Your Account";
+      headerSubtitle.textContent = "Signed in profile";
       modeTabs.style.display = "none";
       form.style.display = "none";
       banView.style.display = "none";
       guestBackLink.style.display = "none";
       profileView.style.display = "block";
-      headerSubtitle.textContent = justAuthed ? "You are in — customize your profile" : "You are signed in";
       justAuthed = false;
 
       let userData = {};
@@ -694,18 +732,17 @@
 
       const localSaved = JSON.parse(localStorage.getItem("kogamaArchiveProfile") || "null");
       const currentName = userData.username || user.displayName || (localSaved && localSaved.uid === user.uid && localSaved.username) || "Player";
+      const isMod = MODERATOR_UIDS.includes(user.uid);
 
       profileUsername.textContent = currentName;
       editUsernameInput.value = currentName;
-      profileEmail.textContent = user.email || "-";
-      profileUid.textContent = user.uid;
+      profileRole.textContent = isMod ? "Moderator" : "Archive Member";
+      profileMeta.textContent = `${user.email || ""} · UID: ${user.uid}`;
 
       const avatarSrc = userData.avatar || (localSaved && localSaved.uid === user.uid && localSaved.avatar) || "withoutprofile.png";
       profileAvatar.src = avatarSrc;
       editAvatarPreview.src = avatarSrc;
 
-      const isMod = MODERATOR_UIDS.includes(user.uid);
-      modBadge.style.display = isMod ? "inline-block" : "none";
       modBanPanel.style.display = isMod ? "block" : "none";
 
       const prefs = userData.prefs || (localSaved && localSaved.uid === user.uid && localSaved.prefs) || null;
@@ -765,13 +802,13 @@
           form.reset();
           formAvatarData = "";
           document.getElementById("formAvatarPreview").src = "withoutprofile.png";
-          showMessage(`Profile created for "${username}"! You stay logged in.`);
+          showMessage(`Account created for "${username}".`);
         } else {
           showMessage("Signing in...");
           justAuthed = true;
           await signInWithEmailAndPassword(auth, authEmail, password);
           form.reset();
-          showMessage("Signed in! You stay logged in.");
+          showMessage("Signed in successfully.");
         }
       } catch (error) {
         justAuthed = false;
@@ -808,7 +845,7 @@
         editAvatarData = "";
         document.getElementById("editAvatarUrl").value = "";
         document.getElementById("editAvatarFile").value = "";
-        showMessage("Profile saved!");
+        showMessage("Account updated.");
       } catch (err) {
         showMessage(`Error (${err.code}): ${err.message}`, true);
       }
