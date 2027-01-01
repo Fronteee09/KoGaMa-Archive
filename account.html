@@ -30,7 +30,7 @@
 
     .account-box {
       width: 100%;
-      max-width: 500px;
+      max-width: 520px;
       background-color: #f8fafc;
       border: 2px solid #0b0e12;
       border-radius: 2px;
@@ -110,6 +110,7 @@
     .form-group input[type="password"],
     .form-group input[type="url"],
     .form-group input[type="number"],
+    .form-group select,
     .form-group textarea {
       width: 100%;
       padding: 10px 12px;
@@ -122,6 +123,7 @@
     }
 
     .form-group input:focus,
+    .form-group select:focus,
     .form-group textarea:focus {
       outline: 2px solid #0284c7;
       border-color: #0284c7;
@@ -229,6 +231,22 @@
       background-color: #b91c1c;
     }
 
+    .btn-unban {
+      background-color: #15803d;
+      color: #ffffff;
+      border: none;
+      border-radius: 2px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-unban:hover {
+      background-color: #166534;
+    }
+
     .btn-logout {
       width: 100%;
       margin-top: 12px;
@@ -306,6 +324,38 @@
       color: #64748b;
       margin-top: 6px;
       word-break: break-all;
+    }
+
+    .active-bans-box {
+      margin-top: 14px;
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 2px;
+      padding: 10px 12px;
+    }
+
+    .active-bans-title {
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      color: #334155;
+      margin-bottom: 8px;
+    }
+
+    .banned-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-top: 1px solid #e2e8f0;
+      font-size: 12px;
+      color: #1e293b;
+    }
+
+    .banned-row:first-of-type {
+      border-top: none;
+      padding-top: 0;
     }
 
     .ban-box {
@@ -465,20 +515,46 @@
         </div>
 
         <div class="mod-panel" id="modBanPanel">
-          <h2>Moderator — Temporary User Ban</h2>
+          <h2>Moderator — User Actions</h2>
+
+          <div class="form-group">
+            <label for="userDropdown">Select User from List</label>
+            <select id="userDropdown">
+              <option value="">-- Choose a registered user or type UID below --</option>
+            </select>
+          </div>
+
           <div class="form-group">
             <label for="banTargetUid">Target User UID</label>
-            <input type="text" id="banTargetUid" placeholder="Paste user UID to ban">
+            <input type="text" id="banTargetUid" placeholder="UID selected or pasted here">
           </div>
+
           <div class="form-group">
-            <label for="banHours">Duration (hours)</label>
+            <label for="modActionType">Action</label>
+            <select id="modActionType">
+              <option value="ban">Ban temporarily</option>
+              <option value="notify">Send notification message</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="banDurationGroup">
+            <label for="banHours">Ban Duration (hours)</label>
             <input type="number" id="banHours" min="1" max="8760" value="24">
           </div>
+
           <div class="form-group">
-            <label for="banReason">Reason</label>
-            <input type="text" id="banReason" placeholder="Rule violation / reason">
+            <label for="modMessageInput" id="modMessageLabel">Reason</label>
+            <input type="text" id="modMessageInput" placeholder="Rule violation reason or notification text">
           </div>
-          <button type="button" class="btn-danger" id="applyBanBtn">Ban User</button>
+
+          <button type="button" class="btn-danger" id="executeModActionBtn">Ban User</button>
+
+          <div class="active-bans-box">
+            <div class="active-bans-title">Active Bans (Unban Early)</div>
+            <div id="activeBansList">
+              <div style="font-size:12px; color:#64748b;">No active bans.</div>
+            </div>
+          </div>
         </div>
 
         <a href="index.html" class="back-link">&larr; Back to Home</a>
@@ -522,7 +598,9 @@
       getFirestore,
       doc,
       getDoc,
+      getDocs,
       setDoc,
+      deleteDoc,
       addDoc,
       collection,
       serverTimestamp
@@ -551,6 +629,7 @@
     let formAvatarData = "";
     let editAvatarData = "";
     let justAuthed = false;
+    let usersMap = {};
 
     const mainTitle = document.getElementById("mainTitle");
     const headerSubtitle = document.getElementById("headerSubtitle");
@@ -573,6 +652,14 @@
     const profileMeta = document.getElementById("profileMeta");
     const profilePrefs = document.getElementById("profilePrefs");
     const modBanPanel = document.getElementById("modBanPanel");
+    const userDropdown = document.getElementById("userDropdown");
+    const banTargetUid = document.getElementById("banTargetUid");
+    const modActionType = document.getElementById("modActionType");
+    const banDurationGroup = document.getElementById("banDurationGroup");
+    const modMessageLabel = document.getElementById("modMessageLabel");
+    const modMessageInput = document.getElementById("modMessageInput");
+    const executeModActionBtn = document.getElementById("executeModActionBtn");
+    const activeBansList = document.getElementById("activeBansList");
     const logoutBtn = document.getElementById("logoutBtn");
 
     const banView = document.getElementById("banView");
@@ -648,6 +735,28 @@
       });
     });
 
+    userDropdown.addEventListener("change", () => {
+      if (userDropdown.value) {
+        banTargetUid.value = userDropdown.value;
+      }
+    });
+
+    modActionType.addEventListener("change", () => {
+      if (modActionType.value === "notify") {
+        banDurationGroup.style.display = "none";
+        modMessageLabel.textContent = "Notification Message";
+        modMessageInput.placeholder = "Write the message to send to user's notifications";
+        executeModActionBtn.textContent = "Send Notification";
+        executeModActionBtn.className = "btn-submit";
+      } else {
+        banDurationGroup.style.display = "block";
+        modMessageLabel.textContent = "Reason";
+        modMessageInput.placeholder = "Rule violation / reason";
+        executeModActionBtn.textContent = "Ban User";
+        executeModActionBtn.className = "btn-danger";
+      }
+    });
+
     function setMode(newMode) {
       mode = newMode;
       clearMessage();
@@ -674,6 +783,68 @@
       } catch {
         return null;
       }
+    }
+
+    async function loadModeratorLists() {
+      usersMap = {};
+      userDropdown.innerHTML = `<option value="">-- Choose a registered user or type UID below --</option>`;
+
+      try {
+        const usersSnap = await getDocs(collection(db, "users"));
+        usersSnap.forEach((d) => {
+          const data = d.data() || {};
+          const uid = d.id;
+          const labelName = data.username || data.email || "Player";
+          usersMap[uid] = labelName;
+
+          const opt = document.createElement("option");
+          opt.value = uid;
+          opt.textContent = `${labelName} (${uid})`;
+          userDropdown.appendChild(opt);
+        });
+      } catch {}
+
+      try {
+        const bansSnap = await getDocs(collection(db, "bans"));
+        const activeRows = [];
+        bansSnap.forEach((d) => {
+          const b = d.data() || {};
+          const uid = b.uid || d.id;
+          if ((b.expiresAt || 0) > Date.now()) {
+            activeRows.push({ uid, ...b });
+          }
+        });
+
+        if (activeRows.length === 0) {
+          activeBansList.innerHTML = `<div style="font-size:12px; color:#64748b;">No active bans.</div>`;
+          return;
+        }
+
+        activeBansList.innerHTML = "";
+        activeRows.forEach((b) => {
+          const row = document.createElement("div");
+          row.className = "banned-row";
+          const displayUser = usersMap[b.uid] ? `${usersMap[b.uid]} (${b.uid})` : b.uid;
+          const untilText = new Date(b.expiresAt).toLocaleString();
+          row.innerHTML = `
+            <div>
+              <strong>${displayUser}</strong><br>
+              <span style="color:#64748b; font-size:11px;">Until ${untilText} · ${b.reason || ""}</span>
+            </div>
+            <button type="button" class="btn-unban">Unban</button>
+          `;
+          row.querySelector(".btn-unban").addEventListener("click", async () => {
+            try {
+              await deleteDoc(doc(db, "bans", b.uid));
+              showMessage(`Unbanned ${b.uid} early.`);
+              await loadModeratorLists();
+            } catch (err) {
+              showMessage(`Error (${err.code}): ${err.message}`, true);
+            }
+          });
+          activeBansList.appendChild(row);
+        });
+      } catch {}
     }
 
     onAuthStateChanged(auth, async (user) => {
@@ -741,6 +912,9 @@
       editAvatarPreview.src = avatarSrc;
 
       modBanPanel.style.display = isMod ? "block" : "none";
+      if (isMod) {
+        await loadModeratorLists();
+      }
 
       const prefs = userData.prefs || (localSaved && localSaved.uid === user.uid && localSaved.prefs) || null;
       if (prefs) {
@@ -783,6 +957,7 @@
 
           try {
             await setDoc(doc(db, "users", cred.user.uid), {
+              uid: cred.user.uid,
               username,
               email: rawEmail || null,
               avatar,
@@ -804,6 +979,11 @@
           showMessage("Signing in...");
           justAuthed = true;
           await signInWithEmailAndPassword(auth, authEmail, password);
+          await setDoc(doc(db, "users", auth.currentUser.uid), {
+            uid: auth.currentUser.uid,
+            username: auth.currentUser.displayName || username,
+            updatedAt: serverTimestamp()
+          }, { merge: true }).catch(() => {});
           form.reset();
           showMessage("Signed in successfully.");
         }
@@ -824,6 +1004,7 @@
         await updateProfile(currentUser, { displayName: newName });
         try {
           await setDoc(doc(db, "users", currentUser.uid), {
+            uid: currentUser.uid,
             username: newName,
             avatar: newAvatar,
             updatedAt: serverTimestamp()
@@ -848,14 +1029,40 @@
       }
     });
 
-    document.getElementById("applyBanBtn").addEventListener("click", async () => {
+    executeModActionBtn.addEventListener("click", async () => {
       if (!currentUser || !MODERATOR_UIDS.includes(currentUser.uid)) return;
-      const targetUid = document.getElementById("banTargetUid").value.trim();
-      const hours = Number(document.getElementById("banHours").value);
-      const reason = document.getElementById("banReason").value.trim();
+      const targetUid = banTargetUid.value.trim();
+      const textValue = modMessageInput.value.trim();
 
-      if (!targetUid || !hours || hours < 1) {
-        showMessage("Enter a valid target UID and duration in hours.", true);
+      if (!targetUid) {
+        showMessage("Select a user or enter a target UID.", true);
+        return;
+      }
+
+      if (modActionType.value === "notify") {
+        if (!textValue) {
+          showMessage("Enter a notification message.", true);
+          return;
+        }
+        try {
+          await addDoc(collection(db, "notifications"), {
+            targetUid,
+            message: textValue,
+            fromModUid: currentUser.uid,
+            read: false,
+            createdAt: serverTimestamp()
+          });
+          showMessage(`Notification sent to ${targetUid}.`);
+          modMessageInput.value = "";
+        } catch (err) {
+          showMessage(`Error (${err.code}): ${err.message}`, true);
+        }
+        return;
+      }
+
+      const hours = Number(document.getElementById("banHours").value);
+      if (!hours || hours < 1) {
+        showMessage("Enter a valid duration in hours.", true);
         return;
       }
 
@@ -863,15 +1070,15 @@
       try {
         await setDoc(doc(db, "bans", targetUid), {
           uid: targetUid,
-          reason: reason || "Banned by moderator",
+          reason: textValue || "Banned by moderator",
           hours,
           expiresAt,
           bannedBy: currentUser.uid,
           updatedAt: serverTimestamp()
         });
         showMessage(`User ${targetUid} banned for ${hours} hour(s).`);
-        document.getElementById("banTargetUid").value = "";
-        document.getElementById("banReason").value = "";
+        modMessageInput.value = "";
+        await loadModeratorLists();
       } catch (err) {
         showMessage(`Error (${err.code}): ${err.message}`, true);
       }
