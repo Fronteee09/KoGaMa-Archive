@@ -132,13 +132,14 @@
       display: flex;
       align-items: stretch;
       height: 52px;
+      flex-wrap: wrap;
     }
 
     .filter-btn {
       background: transparent;
       color: #cbd5e1;
       border: none;
-      padding: 0 18px;
+      padding: 0 16px;
       font-size: 12px;
       font-weight: bold;
       text-transform: uppercase;
@@ -212,14 +213,40 @@
       letter-spacing: 0.3px;
     }
 
-    .post-title {
+    .post-card-footer {
       padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .post-title {
       font-size: 14px;
       font-weight: bold;
       color: #ffffff;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .section-tag {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: bold;
+      text-transform: uppercase;
+      border-radius: 2px;
+    }
+
+    .section-tag.archive {
+      background-color: #0284c7;
+      color: #ffffff;
+    }
+
+    .section-tag.community {
+      background-color: #16a34a;
+      color: #ffffff;
     }
 
     /* Modale post e commenti */
@@ -328,6 +355,19 @@
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .section-select {
+      background-color: #0f172a;
+      color: #ffffff;
+      border: 1px solid #475569;
+      border-radius: 2px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
     }
 
     .btn-blue {
@@ -408,7 +448,7 @@
         height: auto;
       }
       .filter-btn {
-        padding: 12px 14px;
+        padding: 12px 12px;
       }
       .search-box input {
         width: 100%;
@@ -436,13 +476,16 @@
         <li><button type="button" id="tabCreate">CREATE</button></li>
         <li><button type="button" id="tabMarketplace">MARKETPLACE</button></li>
         <li><button type="button" id="tabNews">NEWS</button></li>
+        <li><button type="button" id="tabGuides">GUIDES</button></li>
       </ul>
     </nav>
   </header>
 
   <div class="sub-bar">
     <div class="filter-group">
-      <button type="button" class="filter-btn active" data-filter="all">ALL PAGES</button>
+      <button type="button" class="filter-btn active" data-filter="all">ALL</button>
+      <button type="button" class="filter-btn" data-filter="archive">ARCHIVE</button>
+      <button type="button" class="filter-btn" data-filter="community">COMMUNITY</button>
       <button type="button" class="filter-btn" data-filter="deleted" id="deletedFilterBtn" style="display:none;">DELETED (MOD)</button>
     </div>
     <div class="search-box">
@@ -516,6 +559,11 @@
     const postModalBody = document.getElementById("postModalBody");
     const detailTitle = document.getElementById("detailTitle");
 
+    function getPostSection(post) {
+      const raw = String(post?.section || post?.category || "archive").toLowerCase();
+      return raw === "community" ? "community" : "archive";
+    }
+
     document.getElementById("tabPages").addEventListener("click", () => {
       window.location.href = "index.html";
     });
@@ -527,6 +575,9 @@
     });
     document.getElementById("tabNews").addEventListener("click", () => {
       window.location.href = "news.html";
+    });
+    document.getElementById("tabGuides").addEventListener("click", () => {
+      window.location.href = "guides.html";
     });
 
     document.querySelectorAll(".filter-btn").forEach((btn) => {
@@ -629,13 +680,16 @@
     function renderPages() {
       const term = searchInput.value.trim().toLowerCase();
       const filtered = allPages.filter((p) => {
+        const sec = getPostSection(p);
         if (activeFilter === "deleted") {
           if (!isMod || !p.deleted) return false;
         } else {
           if (p.deleted) return false;
+          if (activeFilter === "archive" && sec !== "archive") return false;
+          if (activeFilter === "community" && sec !== "community") return false;
         }
         if (!term) return true;
-        return `${p.title || ""} ${p.body || ""} ${p.authorName || ""}`.toLowerCase().includes(term);
+        return `${p.title || ""} ${p.body || ""} ${p.authorName || ""} ${sec}`.toLowerCase().includes(term);
       });
 
       if (filtered.length === 0) {
@@ -645,11 +699,15 @@
 
       postsGrid.innerHTML = "";
       filtered.forEach((p) => {
+        const sec = getPostSection(p);
         const card = document.createElement("article");
         card.className = "post-card";
         card.innerHTML = `
           ${renderCoverBlock(p.coverImage, p.title || "Page", false)}
-          <div class="post-title">${escapeHtml(p.title || "Untitled")}</div>
+          <div class="post-card-footer">
+            <span class="section-tag ${sec}">${sec === "community" ? "Community" : "Archive"}</span>
+            <div class="post-title">${escapeHtml(p.title || "Untitled")}</div>
+          </div>
         `;
         card.addEventListener("click", () => openPostModal(p));
         postsGrid.appendChild(card);
@@ -688,6 +746,7 @@
       detailTitle.textContent = post.title || "Untitled";
       postModal.classList.add("open");
 
+      const sec = getPostSection(post);
       const likesArr = Array.isArray(post.likes) ? post.likes : [];
       const hasLiked = !!(currentUser && likesArr.includes(currentUser.uid));
       const canModerate = !!(isMod || (currentUser && post.authorUid === currentUser.uid));
@@ -695,7 +754,10 @@
       postModalBody.innerHTML = `
         ${renderCoverBlock(post.coverImage, post.title || "Page", true)}
         <div class="detail-meta">
-          <span>By <strong>${escapeHtml(post.authorName || "Player")}</strong></span>
+          <span>
+            <span class="section-tag ${sec}">${sec === "community" ? "Community" : "Archive"}</span>
+            &nbsp;By <strong>${escapeHtml(post.authorName || "Player")}</strong>
+          </span>
           <span>${formatTime(post.createdAt)}</span>
         </div>
         <div class="detail-body">${escapeHtml(post.body || "")}</div>
@@ -703,7 +765,13 @@
           <button type="button" class="btn-blue" id="likePostBtn">${hasLiked ? "Unlike" : "Like"} (${likesArr.length})</button>
           ${
             canModerate
-              ? `<button type="button" class="btn-red" id="toggleDeletePostBtn">${post.deleted ? "Restore Page" : "Delete Page"}</button>`
+              ? `
+                <select class="section-select" id="postSectionSelect" aria-label="Post section">
+                  <option value="archive" ${sec === "archive" ? "selected" : ""}>Archive</option>
+                  <option value="community" ${sec === "community" ? "selected" : ""}>Community</option>
+                </select>
+                <button type="button" class="btn-red" id="toggleDeletePostBtn">${post.deleted ? "Restore Page" : "Delete Page"}</button>
+              `
               : ""
           }
         </div>
@@ -724,6 +792,25 @@
           </div>
         </div>
       `;
+
+      const sectionSelect = document.getElementById("postSectionSelect");
+      if (sectionSelect) {
+        sectionSelect.addEventListener("change", async () => {
+          const nextSection = sectionSelect.value === "community" ? "community" : "archive";
+          try {
+            await updateDoc(doc(db, "pages", post.id), {
+              section: nextSection,
+              category: nextSection
+            });
+            post.section = nextSection;
+            post.category = nextSection;
+            renderPages();
+            await openPostModal(post);
+          } catch (err) {
+            alert(`Error updating section: ${err.message}`);
+          }
+        });
+      }
 
       const likeBtn = document.getElementById("likePostBtn");
       if (likeBtn) {
