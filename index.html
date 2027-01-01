@@ -187,7 +187,7 @@
 
     .card {
       background-color: #263240;
-      border: 2px solid #334155; /* Spessore fisso per evitare scatti */
+      border: 2px solid #334155;
       padding: 8px;
       cursor: pointer;
     }
@@ -252,10 +252,10 @@
   <header class="blue-banner">
     <nav>
       <ul class="nav-tabs">
-        <li><button class="active">PAGES</button></li>
-        <li><button>CREATE</button></li>
-        <li><button>MARKETPLACE</button></li>
-        <li><button>NEWS</button></li>
+        <li><button class="active" id="tabPages">PAGES</button></li>
+        <li><button id="tabCreate">CREATE</button></li>
+        <li><button id="tabMarketplace">MARKETPLACE</button></li>
+        <li><button id="tabNews">NEWS</button></li>
       </ul>
     </nav>
   </header>
@@ -318,13 +318,17 @@
     </section>
   </main>
 
-  <!-- Script per aprire/chiudere il pop-up delle notifiche -->
   <script>
     const notifBtn = document.getElementById('notifBtn');
     const notifPopup = document.getElementById('notifPopup');
+    const tabCreate = document.getElementById('tabCreate');
 
     notifBtn.addEventListener('click', function () {
       notifPopup.classList.toggle('open');
+    });
+
+    tabCreate.addEventListener('click', function () {
+      window.location.href = 'create.html';
     });
   </script>
 
