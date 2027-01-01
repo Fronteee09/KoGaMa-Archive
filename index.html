@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KoGaMa Wiki — Home</title>
   <style>
-    /* Reset base: toglie margini predefiniti del browser */
     * {
       box-sizing: border-box;
       margin: 0;
@@ -14,45 +13,126 @@
 
     body {
       font-family: Arial, Helvetica, sans-serif;
-      background-color: #425263; /* Sfondo grigio-blu ardesia */
+      background-color: #425263;
       color: #ffffff;
     }
 
-    /* Barra superiore scura con le schede principali */
-    .top-bar {
+    /* 1. Barra nera altissima (quella con profilo, notifiche e ingranaggio) */
+    .account-bar {
+      background-color: #0b0e12;
+      height: 44px;
+      padding: 0 24px;
+      display: flex;
+      justify-content: flex-end; /* spinge tutto a destra */
+      align-items: center;
+      gap: 14px;
+      position: relative;
+    }
+
+    .account-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .pfp {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #facc15;
+      background-color: #334155; /* si vede se manca l'immagine */
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      color: #e2e8f0;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .icon-btn:hover {
+      color: #ffffff;
+    }
+
+    /* Pop-up delle notifiche */
+    .notif-popup {
+      display: none; /* nascosto di default */
+      position: absolute;
+      top: 46px;
+      right: 24px;
+      width: 260px;
+      background-color: #18202c;
+      border: 1px solid #334155;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+      z-index: 100;
+    }
+
+    .notif-popup.open {
+      display: block; /* mostrato con JavaScript */
+    }
+
+    .notif-header {
       background-color: #11171f;
-      padding: 14px 24px 0 24px;
-      border-bottom: 3px solid #1c2633;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      border-bottom: 1px solid #334155;
+    }
+
+    .notif-item {
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #cbd5e1;
+      border-bottom: 1px solid #263240;
+    }
+
+    /* 2. Fascia blu dietro ai pulsanti principali */
+    .blue-banner {
+      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+      padding: 28px 24px 0 24px; /* lascia spazio blu sopra i tasti */
     }
 
     .nav-tabs {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       list-style: none;
     }
 
+    /* Tasti più spessi */
     .nav-tabs button {
-      background-color: #1f2a38;
-      color: #cbd5e1;
+      background-color: transparent;
+      color: #ffffff;
       border: none;
-      padding: 10px 18px;
-      font-size: 13px;
+      padding: 14px 24px; /* aumentato lo spessore */
+      font-size: 14px;
       font-weight: bold;
       text-transform: uppercase;
       cursor: pointer;
-      border-radius: 4px 4px 0 0;
+      border-radius: 6px 6px 0 0;
     }
 
-    /* Scheda attiva bianca come nello screenshot */
+    .nav-tabs button:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+    }
+
     .nav-tabs button.active {
       background-color: #ffffff;
       color: #11171f;
     }
 
-    /* Seconda barra con filtri e ricerca */
+    /* 3. Barra nera con filtri e ricerca */
     .sub-bar {
-      background-color: #18202c;
-      padding: 10px 24px;
+      background-color: #0b0e12;
+      padding: 0 24px;
+      min-height: 52px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -63,44 +143,43 @@
     .filters {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
       font-size: 12px;
       font-weight: bold;
       text-transform: uppercase;
     }
 
     .filters span {
-      color: #94a3b8;
+      color: #cbd5e1;
       cursor: pointer;
-      padding: 6px 10px;
+      padding: 16px 14px;
     }
 
     .filters span.active-filter {
       background-color: #0077d6;
       color: #ffffff;
-      border-radius: 2px;
     }
 
     .search-box input {
-      padding: 6px 10px;
-      border: 1px solid #334155;
+      padding: 8px 12px;
+      border: none;
       border-radius: 2px;
       background-color: #ffffff;
       color: #11171f;
       font-size: 13px;
-      width: 220px;
+      width: 240px;
     }
 
-    /* Contenitore principale della griglia */
+    /* 4. Griglia delle schede */
     .container {
       max-width: 1200px;
-      margin: 24px auto;
+      margin: 26px auto;
       padding: 0 20px;
     }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr); /* 4 colonne */
+      grid-template-columns: repeat(4, 1fr);
       gap: 18px;
     }
 
@@ -111,21 +190,22 @@
       cursor: pointer;
     }
 
-    /* Piccolo bug intenzionale: al passaggio del mouse aggiunge un bordo spesso
-       senza compensare il padding, facendo "saltare" leggermente la scheda */
+    /* Piccolo bug intenzionale mantenuto per esercitarti */
     .card:hover {
       border: 3px solid #0077d6;
     }
 
+    /* Anteprime con sfondo grigio */
     .thumb {
       width: 100%;
       height: 130px;
-      background-color: #64748b;
+      background-color: #8a8f96;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #e2e8f0;
+      color: #1e293b;
       font-size: 12px;
+      font-weight: bold;
       margin-bottom: 8px;
       overflow: hidden;
     }
@@ -140,7 +220,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Adattamento base per schermi più stretti */
     @media (max-width: 800px) {
       .grid {
         grid-template-columns: repeat(2, 1fr);
@@ -150,7 +229,26 @@
 </head>
 <body>
 
-  <header class="top-bar">
+  <!-- Barra in alto con profilo, notifiche e ingranaggio -->
+  <div class="account-bar">
+    <a href="account.html" class="account-link" title="Vai al profilo">
+      <span>Account</span>
+      <img src="withoutprofile.png" alt="Profilo" class="pfp">
+    </a>
+
+    <button class="icon-btn" id="notifBtn" title="Notifiche" aria-label="Notifiche">🔔</button>
+    <button class="icon-btn" id="settingsBtn" title="Impostazioni" aria-label="Impostazioni">⚙️</button>
+
+    <!-- Pop-up notifiche -->
+    <div class="notif-popup" id="notifPopup">
+      <div class="notif-header">Notifiche</div>
+      <div class="notif-item">Nessuna nuova notifica.</div>
+      <div class="notif-item">Benvenuto nella bozza della wiki!</div>
+    </div>
+  </div>
+
+  <!-- Fascia blu con i tab più spessi -->
+  <header class="blue-banner">
     <nav>
       <ul class="nav-tabs">
         <li><button class="active">PAGES</button></li>
@@ -161,6 +259,7 @@
     </nav>
   </header>
 
+  <!-- Barra filtri e ricerca -->
   <div class="sub-bar">
     <div class="filters">
       <span>HOT NEW</span>
@@ -173,6 +272,7 @@
     </div>
   </div>
 
+  <!-- Griglia -->
   <main class="container">
     <section class="grid">
       <article class="card">
@@ -216,6 +316,16 @@
       </article>
     </section>
   </main>
+
+  <!-- Piccolo script per aprire/chiudere il pop-up delle notifiche -->
+  <script>
+    const notifBtn = document.getElementById('notifBtn');
+    const notifPopup = document.getElementById('notifPopup');
+
+    notifBtn.addEventListener('click', function () {
+      notifPopup.classList.toggle('open');
+    });
+  </script>
 
 </body>
 </html>
