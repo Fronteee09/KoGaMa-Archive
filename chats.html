@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KoGaMa Archive — Chats</title>
+  <link rel="icon" type="image/png" href="kogamaarchive.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0284c7" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #4b5c6e 0%, #3d4c5c 55%, #33404e 100%);
+      color: #ffffff;
+      min-height: 100vh;
+    }
+
+    .account-bar {
+      background-color: #0b0e12;
+      height: 44px;
+      padding: 0 24px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .account-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .pfp {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #facc15;
+      background-color: #334155;
+    }
+
+    .mod-badge {
+      display: none;
+      background-color: #facc15;
+      color: #11171f;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 2px 5px;
+      border-radius: 2px;
+    }
+
+    .blue-banner {
+      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+      padding: 28px 24px 0 24px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      list-style: none;
+      flex-wrap: wrap;
+    }
+
+    .nav-tabs button {
+      background-color: transparent;
+      color: #ffffff;
+      border: none;
+      padding: 14px 24px;
+      font-size: 14px;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 2px 2px 0 0;
+    }
+
+    .nav-tabs button:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .nav-tabs button.active {
+      background-color: #ffffff;
+      color: #11171f;
+    }
+
+    .sub-bar {
+      background-color: #0b0e12;
+      min-height: 48px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      color: #cbd5e1;
+    }
+
+    .team-status-pill {
+      padding: 4px 10px;
+      border-radius: 2px;
+      background-color: #1e293b;
+      color: #ffffff;
+      border: 1px solid #334155;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 24px auto;
+      padding: 0 20px 44px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* Schermata Teams stile KoGaMa */
+    .teams-screen {
+      background-color: #6bb5e8;
+      border: 2px solid #0b0e12;
+      border-radius: 2px;
+      overflow: hidden;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+    }
+
+    .teams-screen.fullscreen-mode {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      border: none;
+      border-radius: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .teams-topbar {
+      background-color: #4f6478;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #2b3a48;
+      padding-right: 10px;
+    }
+
+    .teams-left-controls {
+      display: flex;
+      align-items: center;
+      height: 100%;
+    }
+
+    .teams-back-btn {
+      width: 48px;
+      height: 100%;
+      background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+      color: #0f172a;
+      border: none;
+      border-right: 2px solid #2b3a48;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .teams-back-btn:hover {
+      background: #ffffff;
+    }
+
+    .teams-title {
+      padding-left: 16px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #ffffff;
+      text-shadow: 0 2px 2px rgba(0, 0, 0, 0.45);
+    }
+
+    .teams-fs-btn {
+      background-color: #0b0e12;
+      color: #ffffff;
+      border: 1px solid #94a3b8;
+      border-radius: 2px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .teams-fs-btn:hover {
+      background-color: #1e293b;
+    }
+
+    .teams-rows {
+      padding: 16px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .team-row {
+      width: 100%;
+      height: 62px;
+      border: none;
+      display: flex;
+      align-items: center;
+      position: relative;
+      cursor: pointer;
+      color: #ffffff;
+      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.5);
+      transition: filter 0.12s ease, transform 0.12s ease;
+    }
+
+    .team-row:hover {
+      filter: brightness(1.07);
+    }
+
+    .team-row.selected {
+      outline: 3px solid #ffffff;
+      outline-offset: -3px;
+    }
+
+    .team-row.green { background: linear-gradient(90deg, #65a30d 0%, #78b814 50%, #65a30d 100%); }
+    .team-row.yellow { background: linear-gradient(90deg, #ca8a04 0%, #eab308 50%, #ca8a04 100%); }
+    .team-row.red { background: linear-gradient(90deg, #c2410c 0%, #ea580c 50%, #c2410c 100%); }
+    .team-row.blue { background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 50%, #1d4ed8 100%); }
+
+    .team-icon-col {
+      width: 54px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 20px;
+      opacity: 0.95;
+    }
+
+    .team-count-col {
+      width: 68px;
+      text-align: left;
+      font-size: 32px;
+      font-weight: bold;
+      line-height: 1;
+    }
+
+    .team-label-col {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 24px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    /* Sezione canali chat */
+    .channels-panel {
+      background-color: rgba(24, 32, 44, 0.94);
+      border: 2px solid #0b0e12;
+      border-radius: 2px;
+      padding: 16px 18px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .channels-title {
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+      letter-spacing: 0.4px;
+    }
+
+    .channel-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .channel-btn {
+      background-color: #11171f;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 2px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .channel-btn:hover {
+      border-color: #0ea5e9;
+      color: #ffffff;
+    }
+
+    .channel-btn.active {
+      background-color: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    /* Box chat scuro semitrasparente espandibile */
+    .chat-box {
+      width: 440px;
+      max-width: 100%;
+      background-color: rgba(15, 20, 27, 0.76);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 2px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: width 0.18s ease;
+    }
+
+    .chat-box.expanded {
+      width: 100%;
+    }
+
+    .chat-box-header {
+      background-color: rgba(11, 14, 18, 0.85);
+      padding: 7px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .chat-channel-label {
+      font-size: 12px;
+      font-weight: bold;
+      color: #e2e8f0;
+    }
+
+    .chat-expand-btn {
+      background-color: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 2px;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .chat-expand-btn:hover {
+      background-color: #334155;
+    }
+
+    .chat-messages {
+      height: 165px;
+      overflow-y: auto;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+      line-height: 1.38;
+    }
+
+    .chat-box.expanded .chat-messages {
+      height: 360px;
+    }
+
+    .chat-line {
+      color: #f1f5f9;
+      word-break: break-word;
+    }
+
+    .chat-author {
+      font-weight: bold;
+    }
+
+    .chat-team-tag {
+      font-weight: bold;
+      opacity: 0.92;
+    }
+
+    .chat-input-bar {
+      display: flex;
+      align-items: stretch;
+      background-color: rgba(20, 25, 33, 0.88);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      height: 36px;
+    }
+
+    .scope-toggle-btn {
+      min-width: 72px;
+      background-color: rgba(45, 52, 62, 0.92);
+      color: #f8fafc;
+      border: none;
+      border-right: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 0 10px;
+      white-space: nowrap;
+    }
+
+    .scope-toggle-btn:hover:not(:disabled) {
+      background-color: rgba(63, 72, 86, 0.96);
+    }
+
+    .scope-toggle-btn:disabled {
+      opacity: 0.75;
+      cursor: default;
+    }
+
+    .chat-text-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      padding: 0 10px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .chat-text-input::placeholder {
+      color: rgba(226, 232, 240, 0.65);
+    }
+
+    .chat-send-btn {
+      background: transparent;
+      border: none;
+      color: #e2e8f0;
+      padding: 0 12px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .chat-send-btn:hover {
+      color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .chat-hint {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .chat-hint code {
+      background-color: #0b0e12;
+      color: #fde047;
+      padding: 1px 4px;
+      border-radius: 2px;
+    }
+
+    @media (max-width: 640px) {
+      .team-label-col {
+        font-size: 19px;
+      }
+      .team-count-col {
+        font-size: 26px;
+        width: 52px;
+      }
+      .chat-box {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="account-bar">
+    <a href="account.html" class="account-link" title="Go to profile">
+      <span class="mod-badge" id="modBadge">MOD</span>
+      <span id="navUsername">Account</span>
+      <img src="withoutprofile.png" alt="Profile" class="pfp" id="navPfp" />
+    </a>
+  </div>
+
+  <header class="blue-banner">
+    <nav>
+      <ul class="nav-tabs">
+        <li><button type="button" id="tabPages">PAGES</button></li>
+        <li><button type="button" id="tabCreate">CREATE</button></li>
+        <li><button type="button" id="tabMarketplace">MARKETPLACE</button></li>
+        <li><button type="button" id="tabNews">NEWS</button></li>
+        <li><button type="button" id="tabGuides">GUIDES</button></li>
+        <li><button type="button" class="active" id="tabChats">CHATS</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="sub-bar">
+    <span>Teams &amp; Live Channels</span>
+    <span class="team-status-pill" id="currentTeamStatus">Team: None</span>
+  </div>
+
+  <main class="container">
+    <section class="teams-screen" id="teamsScreen">
+      <div class="teams-topbar">
+        <div class="teams-left-controls">
+          <button type="button" class="teams-back-btn" id="teamsBackBtn" title="Leave team / Exit full screen">&lt;</button>
+          <span class="teams-title">Teams</span>
+        </div>
+        <button type="button" class="teams-fs-btn" id="toggleFullscreenBtn">Full Screen</button>
+      </div>
+
+      <div class="teams-rows" id="teamsRows">
+        <button type="button" class="team-row green" data-team="green">
+          <span class="team-icon-col">&#128100;</span>
+          <span class="team-count-col" id="count-green">0</span>
+          <span class="team-label-col">Green Team</span>
+        </button>
+
+        <button type="button" class="team-row yellow" data-team="yellow">
+          <span class="team-icon-col">&#128100;</span>
+          <span class="team-count-col" id="count-yellow">0</span>
+          <span class="team-label-col">Yellow Team</span>
+        </button>
+
+        <button type="button" class="team-row red" data-team="red">
+          <span class="team-icon-col">&#128100;</span>
+          <span class="team-count-col" id="count-red">0</span>
+          <span class="team-label-col">Red Team</span>
+        </button>
+
+        <button type="button" class="team-row blue" data-team="blue">
+          <span class="team-icon-col">&#128100;</span>
+          <span class="team-count-col" id="count-blue">0</span>
+          <span class="team-label-col">Blue Team</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="channels-panel">
+      <div class="channels-title">Select Chat Channel</div>
+      <div class="channel-tabs" role="tablist">
+        <button type="button" class="channel-btn active" data-channel="general-chat">general-chat</button>
+        <button type="button" class="channel-btn" data-channel="war4-battle-organization">war4-battle-organization</button>
+        <button type="button" class="channel-btn" data-channel="meme-chat">meme-chat</button>
+        <button type="button" class="channel-btn" data-channel="two-players-thron">two-players-thron</button>
+        <button type="button" class="channel-btn" data-channel="meetings">meetings</button>
+      </div>
+
+      <div class="chat-box" id="chatBox">
+        <div class="chat-box-header">
+          <span class="chat-channel-label" id="chatChannelLabel">#general-chat</span>
+          <button type="button" class="chat-expand-btn" id="expandChatBtn">Expand</button>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+          <div class="chat-line" style="color:#94a3b8;">Loading messages...</div>
+        </div>
+
+        <form class="chat-input-bar" id="chatForm">
+          <button type="button" class="scope-toggle-btn" id="scopeToggleBtn">[ All ]</button>
+          <input
+            type="text"
+            class="chat-text-input"
+            id="chatTextInput"
+            placeholder="Enter text..."
+            maxlength="240"
+            autocomplete="off"
+          />
+          <button type="submit" class="chat-send-btn" title="Send message">&#128172;</button>
+        </form>
+      </div>
+
+      <div class="chat-hint">
+        Formatting: <code>&lt;b&gt;text&lt;/b&gt;</code> · <code>&lt;i&gt;text&lt;/i&gt;</code> · <code>&lt;color=red&gt;text&lt;/color&gt;</code> · <code>&lt;color=#FF0000&gt;text&lt;/color&gt;</code>.
+        <code>[ All ] / [ Team ]</code> applies only to <code>two-players-thron</code> and <code>war4-battle-organization</code>.
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      query,
+      where,
+      limit,
+      getDocs,
+      getDoc,
+      doc,
+      setDoc,
+      addDoc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDfcQFI--FXBBTROVzaTcOYg3HUyXWJNlg",
+      authDomain: "teenagersitacardcomments.firebaseapp.com",
+      projectId: "teenagersitacardcomments",
+      storageBucket: "teenagersitacardcomments.firebasestorage.app",
+      messagingSenderId: "93806406823",
+      appId: "1:93806406823:web:74aaf1d240705293d0ff82",
+      measurementId: "G-3BWXXT2L03"
+    };
+
+    const MOD_UID = "jVKd4Kdc7iS0ZUMCN1WVxCEQknE2";
+    const TEAM_CHAT_CHANNELS = new Set(["two-players-thron", "war4-battle-organization"]);
+    const TEAM_COLORS = {
+      green: "#84cc16",
+      yellow: "#facc15",
+      red: "#fb7185",
+      blue: "#60a5fa",
+      none: "#60a5fa"
+    };
+    const TEAM_NAMES = {
+      green: "Green Team",
+      yellow: "Yellow Team",
+      red: "Red Team",
+      blue: "Blue Team"
+    };
+    const SESSION_KEY = "kogamaArchiveChatSessionId";
+    let sessionId = sessionStorage.getItem(SESSION_KEY);
+    if (!sessionId) {
+      sessionId = `guest_${Math.random().toString(36).slice(2, 12)}`;
+      sessionStorage.setItem(SESSION_KEY, sessionId);
+    }
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let currentUsername = "Player1";
+    let selectedTeam = null;
+    let activeChannel = "general-chat";
+    let messageScope = "all"; // "all" | "team"
+    let unsubMessages = null;
+    let teamCounts = { green: 0, yellow: 0, red: 0, blue: 0 };
+
+    const navUsername = document.getElementById("navUsername");
+    const navPfp = document.getElementById("navPfp");
+    const modBadge = document.getElementById("modBadge");
+    const teamsScreen = document.getElementById("teamsScreen");
+    const currentTeamStatus = document.getElementById("currentTeamStatus");
+    const chatBox = document.getElementById("chatBox");
+    const expandChatBtn = document.getElementById("expandChatBtn");
+    const chatChannelLabel = document.getElementById("chatChannelLabel");
+    const chatMessages = document.getElementById("chatMessages");
+    const scopeToggleBtn = document.getElementById("scopeToggleBtn");
+    const chatForm = document.getElementById("chatForm");
+    const chatTextInput = document.getElementById("chatTextInput");
+
+    document.getElementById("tabPages").addEventListener("click", () => {
+      window.location.href = "index.html";
+    });
+    document.getElementById("tabCreate").addEventListener("click", () => {
+      window.location.href = "create.html";
+    });
+    document.getElementById("tabMarketplace").addEventListener("click", () => {
+      window.location.href = "marketplace.html";
+    });
+    document.getElementById("tabNews").addEventListener("click", () => {
+      window.location.href = "news.html";
+    });
+    document.getElementById("tabGuides").addEventListener("click", () => {
+      window.location.href = "guides.html";
+    });
+    document.getElementById("tabChats").addEventListener("click", () => {
+      window.location.href = "chats.html";
+    });
+
+    function getMemberKey() {
+      return currentUser ? currentUser.uid : sessionId;
+    }
+
+    function updateTeamUI() {
+      document.querySelectorAll(".team-row").forEach((row) => {
+        row.classList.toggle("selected", row.dataset.team === selectedTeam);
+      });
+      if (selectedTeam) {
+        currentTeamStatus.textContent = `Team: ${TEAM_NAMES[selectedTeam]}`;
+        currentTeamStatus.style.borderColor = TEAM_COLORS[selectedTeam];
+        currentTeamStatus.style.color = TEAM_COLORS[selectedTeam];
+      } else {
+        currentTeamStatus.textContent = "Team: None";
+        currentTeamStatus.style.borderColor = "#334155";
+        currentTeamStatus.style.color = "#ffffff";
+      }
+      renderTeamCounts();
+    }
+
+    function renderTeamCounts() {
+      ["green", "yellow", "red", "blue"].forEach((t) => {
+        const el = document.getElementById(`count-${t}`);
+        if (el) el.textContent = String(teamCounts[t] || 0);
+      });
+    }
+
+    async function selectTeam(teamKey) {
+      if (!["green", "yellow", "red", "blue"].includes(teamKey)) return;
+      const prevTeam = selectedTeam;
+      selectedTeam = teamKey;
+      updateTeamUI();
+      subscribeChannelMessages();
+
+      if (currentUser) {
+        try {
+          await setDoc(doc(db, "teams", currentUser.uid), {
+            uid: currentUser.uid,
+            username: currentUsername,
+            team: teamKey,
+            updatedAt: serverTimestamp()
+          }, { merge: true });
+          await refreshTeamsSnapshot();
+        } catch {
+          // Fallback locale se le regole Firestore richiedono permessi diversi
+          if (prevTeam && prevTeam !== teamKey && teamCounts[prevTeam] > 0) {
+            teamCounts[prevTeam] -= 1;
+          }
+          if (prevTeam !== teamKey) {
+            teamCounts[teamKey] = (teamCounts[teamKey] || 0) + 1;
+          }
+          renderTeamCounts();
+        }
+      } else {
+        if (prevTeam && prevTeam !== teamKey && teamCounts[prevTeam] > 0) {
+          teamCounts[prevTeam] -= 1;
+        }
+        if (prevTeam !== teamKey) {
+          teamCounts[teamKey] = (teamCounts[teamKey] || 0) + 1;
+        }
+        renderTeamCounts();
+      }
+    }
+
+    async function refreshTeamsSnapshot() {
+      try {
+        const snap = await getDocs(collection(db, "teams"));
+        const nextCounts = { green: 0, yellow: 0, red: 0, blue: 0 };
+        const key = getMemberKey();
+        let foundTeam = null;
+
+        snap.forEach((d) => {
+          const data = d.data() || {};
+          const t = data.team;
+          if (["green", "yellow", "red", "blue"].includes(t)) {
+            nextCounts[t] += 1;
+            if (d.id === key || data.uid === key) {
+              foundTeam = t;
+            }
+          }
+        });
+
+        teamCounts = nextCounts;
+        if (foundTeam) {
+          selectedTeam = foundTeam;
+        }
+        updateTeamUI();
+      } catch {
+        renderTeamCounts();
+      }
+    }
+
+    document.querySelectorAll(".team-row").forEach((btn) => {
+      btn.addEventListener("click", () => selectTeam(btn.dataset.team));
+    });
+
+    document.getElementById("toggleFullscreenBtn").addEventListener("click", () => {
+      const isFs = teamsScreen.classList.toggle("fullscreen-mode");
+      document.getElementById("toggleFullscreenBtn").textContent = isFs ? "Exit Full Screen" : "Full Screen";
+    });
+
+    document.getElementById("teamsBackBtn").addEventListener("click", () => {
+      if (teamsScreen.classList.contains("fullscreen-mode")) {
+        teamsScreen.classList.remove("fullscreen-mode");
+        document.getElementById("toggleFullscreenBtn").textContent = "Full Screen";
+      }
+      if (selectedTeam) {
+        if (teamCounts[selectedTeam] > 0) teamCounts[selectedTeam] -= 1;
+        selectedTeam = null;
+        if (messageScope === "team") messageScope = "all";
+        updateTeamUI();
+        updateScopeButton();
+        subscribeChannelMessages();
+      }
+    });
+
+    function updateScopeButton() {
+      const supportsTeamToggle = TEAM_CHAT_CHANNELS.has(activeChannel);
+      if (!supportsTeamToggle) {
+        messageScope = "all";
+        scopeToggleBtn.textContent = "[ All ]";
+        scopeToggleBtn.disabled = true;
+        scopeToggleBtn.title = "Only [ All ] is available in this channel";
+      } else {
+        scopeToggleBtn.disabled = false;
+        scopeToggleBtn.textContent = messageScope === "team" ? "[ Team ]" : "[ All ]";
+        scopeToggleBtn.title = "Switch between [ All ] and [ Team ]";
+      }
+    }
+
+    scopeToggleBtn.addEventListener("click", () => {
+      if (!TEAM_CHAT_CHANNELS.has(activeChannel)) return;
+      if (messageScope === "all" && !selectedTeam) {
+        alert("Select a team first to send or view [ Team ] messages.");
+        return;
+      }
+      messageScope = messageScope === "all" ? "team" : "all";
+      updateScopeButton();
+      subscribeChannelMessages();
+    });
+
+    document.querySelectorAll(".channel-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeChannel = btn.dataset.channel;
+        document.querySelectorAll(".channel-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        chatChannelLabel.textContent = `#${activeChannel}`;
+        if (!TEAM_CHAT_CHANNELS.has(activeChannel)) {
+          messageScope = "all";
+        }
+        updateScopeButton();
+        subscribeChannelMessages();
+      });
+    });
+
+    expandChatBtn.addEventListener("click", () => {
+      const isExpanded = chatBox.classList.toggle("expanded");
+      expandChatBtn.textContent = isExpanded ? "Compact" : "Expand";
+    });
+
+    function isSafeColor(rawColor) {
+      const c = String(rawColor || "").trim();
+      if (/^#[0-9a-fA-F]{3}$/.test(c) || /^#[0-9a-fA-F]{6}$/.test(c)) {
+        return c;
+      }
+      if (/^[a-zA-Z]{2,20}$/.test(c)) {
+        return c;
+      }
+      return null;
+    }
+
+    function formatRichChatText(rawText) {
+      const input = String(rawText || "");
+      const tokenRegex = /(<\/?b>|<\/?i>|<color=[^>]+>|<\/color>)/gi;
+      const parts = input.split(tokenRegex);
+
+      let boldOpen = false;
+      let italicOpen = false;
+      const colorStack = [];
+      let html = "";
+
+      for (const part of parts) {
+        if (!part) continue;
+        const lower = part.toLowerCase();
+
+        if (lower === "<b>") {
+          if (!boldOpen) {
+            boldOpen = true;
+            html += "<b>";
+          }
+        } else if (lower === "</b>") {
+          if (boldOpen) {
+            boldOpen = false;
+            html += "</b>";
+          }
+        } else if (lower === "<i>") {
+          if (!italicOpen) {
+            italicOpen = true;
+            html += "<i>";
+          }
+        } else if (lower === "</i>") {
+          if (italicOpen) {
+            italicOpen = false;
+            html += "</i>";
+          }
+        } else if (lower.startsWith("<color=") && part.endsWith(">")) {
+          const rawVal = part.slice(7, -1).trim().replace(/^["']|["']$/g, "");
+          const safeCol = isSafeColor(rawVal);
+          if (safeCol) {
+            colorStack.push(safeCol);
+            html += `<span style="color:${escapeAttr(safeCol)};">`;
+          }
+        } else if (lower === "</color>") {
+          if (colorStack.length > 0) {
+            colorStack.pop();
+            html += "</span>";
+          }
+        } else {
+          html += escapeHtml(part);
+        }
+      }
+
+      while (colorStack.length > 0) {
+        colorStack.pop();
+        html += "</span>";
+      }
+      if (italicOpen) html += "</i>";
+      if (boldOpen) html += "</b>";
+
+      return html;
+    }
+
+    function renderMessageRow(msg) {
+      const teamKey = ["green", "yellow", "red", "blue"].includes(msg.team) ? msg.team : "none";
+      const authorColor = TEAM_COLORS[teamKey] || TEAM_COLORS.blue;
+      const isTeamScope = msg.scope === "team" && TEAM_CHAT_CHANNELS.has(msg.channel);
+      const authorName = msg.authorName || "Player1";
+
+      const line = document.createElement("div");
+      line.className = "chat-line";
+      line.innerHTML = `
+        <span class="chat-author" style="color:${escapeAttr(authorColor)};">[${escapeHtml(authorName)}]</span>${
+          isTeamScope
+            ? ` <span class="chat-team-tag" style="color:${escapeAttr(authorColor)};">(Team)</span>`
+            : ""
+        }: <span>${formatRichChatText(msg.text || "")}</span>
+      `;
+      return line;
+    }
+
+    function subscribeChannelMessages() {
+      if (typeof unsubMessages === "function") {
+        unsubMessages();
+        unsubMessages = null;
+      }
+
+      const q = query(
+        collection(db, "chats"),
+        where("channel", "==", activeChannel),
+        limit(120)
+      );
+
+      unsubMessages = onSnapshot(q, (snap) => {
+        const docs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        docs.sort((a, b) => {
+          const ta = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
+          const tb = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
+          return ta - tb;
+        });
+
+        const visible = docs.filter((m) => {
+          if (!TEAM_CHAT_CHANNELS.has(activeChannel)) {
+            return m.scope !== "team";
+          }
+          if (messageScope === "team") {
+            return m.scope === "team" && selectedTeam && m.team === selectedTeam;
+          }
+          if (m.scope === "team") {
+            return !!(selectedTeam && m.team === selectedTeam);
+          }
+          return true;
+        });
+
+        chatMessages.innerHTML = "";
+        if (visible.length === 0) {
+          chatMessages.innerHTML = `<div class="chat-line" style="color:#94a3b8;">No messages in this view yet.</div>`;
+          return;
+        }
+        visible.forEach((m) => chatMessages.appendChild(renderMessageRow(m)));
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }, (err) => {
+        chatMessages.innerHTML = `<div class="chat-line" style="color:#fca5a5;">Chat error: ${escapeHtml(err.message)}</div>`;
+      });
+    }
+
+    chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = chatTextInput.value.trim();
+      if (!text) return;
+
+      const supportsTeamToggle = TEAM_CHAT_CHANNELS.has(activeChannel);
+      const effectiveScope = supportsTeamToggle && messageScope === "team" ? "team" : "all";
+
+      if (effectiveScope === "team" && !selectedTeam) {
+        alert("Select a team first to send a [ Team ] message.");
+        return;
+      }
+
+      const payload = {
+        channel: activeChannel,
+        scope: effectiveScope,
+        team: selectedTeam || "none",
+        authorName: currentUsername || "Player1",
+        authorUid: currentUser ? currentUser.uid : sessionId,
+        text,
+        createdAt: serverTimestamp()
+      };
+
+      chatTextInput.value = "";
+      try {
+        await addDoc(collection(db, "chats"), payload);
+      } catch (err) {
+        alert(`Could not send message: ${err.message}`);
+      }
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      const isMod = !!(user && user.uid === MOD_UID);
+      modBadge.style.display = isMod ? "inline-block" : "none";
+
+      if (user) {
+        let avatarUrl = "withoutprofile.png";
+        let displayName = user.displayName || "Player1";
+        try {
+          const snap = await getDoc(doc(db, "users", user.uid));
+          if (snap.exists()) {
+            const data = snap.data() || {};
+            if (data.avatar) avatarUrl = data.avatar;
+            if (data.username) displayName = data.username;
+          }
+        } catch {}
+        const localSaved = JSON.parse(localStorage.getItem("kogamaArchiveProfile") || "null");
+        if (avatarUrl === "withoutprofile.png" && localSaved && localSaved.uid === user.uid && localSaved.avatar) {
+          avatarUrl = localSaved.avatar;
+        }
+        currentUsername = displayName;
+        navPfp.src = avatarUrl;
+        navUsername.textContent = displayName;
+      } else {
+        currentUsername = "Player1";
+        navPfp.src = "withoutprofile.png";
+        navUsername.textContent = "Account";
+      }
+
+      await refreshTeamsSnapshot();
+      subscribeChannelMessages();
+    });
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    updateScopeButton();
+    updateTeamUI();
+    refreshTeamsSnapshot();
+    subscribeChannelMessages();
+  </script>
+</body>
+</html>
