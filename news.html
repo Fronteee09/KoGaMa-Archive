@@ -5,12 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KoGaMa Archive — News</title>
   <link rel="icon" type="image/png" href="kogamaarchive.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0284c7">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: Arial, Helvetica, sans-serif;
-      background-color: #425263;
+      background: linear-gradient(180deg, #4b5c6e 0%, #3d4c5c 55%, #33404e 100%);
       color: #ffffff;
       min-height: 100vh;
     }
@@ -135,7 +137,7 @@
     .container {
       max-width: 1000px;
       margin: 26px auto;
-      padding: 0 20px;
+      padding: 0 20px 36px 20px;
     }
 
     .mod-composer {
@@ -264,9 +266,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .cat-tag {
@@ -288,9 +290,27 @@
       color: #11171f;
     }
 
-    .news-meta {
+    .news-author-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       font-size: 12px;
-      color: #94a3b8;
+      color: #cbd5e1;
+    }
+
+    .news-author-pfp {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #facc15;
+      background-color: #0f172a;
+      flex-shrink: 0;
+    }
+
+    .news-author-name {
+      color: #ffffff;
+      font-weight: bold;
     }
 
     .news-title {
@@ -492,11 +512,13 @@
     const db = getFirestore(app);
 
     let currentUser = null;
+    let currentUserAvatar = "withoutprofile.png";
     let isMod = false;
     let allNews = [];
     let activeFilter = "all";
     let selectedCategory = "archive";
     let uploadedAttachment = null;
+    const authorCache = {};
 
     const navUsername = document.getElementById("navUsername");
     const navPfp = document.getElementById("navPfp");
@@ -599,9 +621,11 @@
         if (avatarUrl === "withoutprofile.png" && localSaved && localSaved.uid === user.uid && localSaved.avatar) {
           avatarUrl = localSaved.avatar;
         }
+        currentUserAvatar = avatarUrl;
         navPfp.src = avatarUrl;
         navUsername.textContent = user.displayName || "Account";
       } else {
+        currentUserAvatar = "withoutprofile.png";
         navPfp.src = "withoutprofile.png";
         navUsername.textContent = "Account";
       }
@@ -612,11 +636,33 @@
       await loadNews();
     });
 
+    async function fetchAuthorInfo(uid) {
+      if (!uid || authorCache[uid] || !currentUser) return authorCache[uid] || null;
+      try {
+        const snap = await getDoc(doc(db, "users", uid));
+        if (snap.exists()) {
+          const data = snap.data() || {};
+          authorCache[uid] = {
+            username: data.username || "",
+            avatar: data.avatar || ""
+          };
+          return authorCache[uid];
+        }
+      } catch {}
+      return null;
+    }
+
     async function loadNews() {
       try {
         const q = query(collection(db, "news"), orderBy("createdAt", "desc"));
         const snap = await getDocs(q);
         allNews = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+        if (currentUser) {
+          const uniqueUids = [...new Set(allNews.map((n) => n.authorUid).filter(Boolean))];
+          await Promise.all(uniqueUids.map((uid) => fetchAuthorInfo(uid)));
+        }
+
         renderNews();
       } catch (err) {
         newsList.innerHTML = `<div class="empty-msg">Error loading news: ${escapeHtml(err.message)}</div>`;
@@ -628,8 +674,10 @@
       const filtered = allNews.filter((item) => {
         const cat = item.category === "kogama" ? "kogama" : "archive";
         if (activeFilter !== "all" && cat !== activeFilter) return false;
+        const cached = item.authorUid ? authorCache[item.authorUid] : null;
+        const authorName = (cached && cached.username) || item.authorName || "Moderator";
         if (!term) return true;
-        const haystack = `${item.title || ""} ${item.body || ""} ${item.attachmentName || ""} ${cat === "kogama" ? "kogama announcements" : "archive announcements"}`.toLowerCase();
+        const haystack = `${item.title || ""} ${item.body || ""} ${authorName} ${item.attachmentName || ""} ${cat === "kogama" ? "kogama announcements" : "archive announcements"}`.toLowerCase();
         return haystack.includes(term);
       });
 
@@ -642,6 +690,10 @@
       filtered.forEach((item) => {
         const cat = item.category === "kogama" ? "kogama" : "archive";
         const catLabel = cat === "kogama" ? "KoGaMa Announcements" : "Archive Announcements";
+
+        const cached = item.authorUid ? authorCache[item.authorUid] : null;
+        const authorName = (cached && cached.username) || item.authorName || "Moderator";
+        const authorAvatar = (cached && cached.avatar) || item.authorAvatar || "withoutprofile.png";
 
         const isImageAttachment =
           item.attachmentData &&
@@ -663,7 +715,10 @@
         card.innerHTML = `
           <div class="news-top">
             <span class="cat-tag ${cat}">${catLabel}</span>
-            <span class="news-meta">By ${escapeHtml(item.authorName || "Moderator")} · ${formatTime(item.createdAt)}</span>
+            <div class="news-author-row">
+              <img src="${escapeHtml(authorAvatar)}" alt="${escapeHtml(authorName)}" class="news-author-pfp">
+              <span>Posted by <span class="news-author-name">${escapeHtml(authorName)}</span> · ${formatTime(item.createdAt)}</span>
+            </div>
           </div>
           <h3 class="news-title">${escapeHtml(item.title || "Untitled")}</h3>
           ${item.imageUrl ? `<img src="${escapeHtml(item.imageUrl)}" alt="News image" class="news-image">` : ""}
@@ -716,6 +771,7 @@
           attachmentData: uploadedAttachment ? uploadedAttachment.dataUrl : "",
           category: selectedCategory,
           authorName: currentUser.displayName || "Moderator",
+          authorAvatar: currentUserAvatar || "withoutprofile.png",
           authorUid: currentUser.uid,
           createdAt: serverTimestamp()
         });
