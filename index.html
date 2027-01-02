@@ -32,7 +32,7 @@
       overflow-x: hidden;
     }
 
-    /* Barra superiore nera (uguale allo screenshot, senza livelli/oro/silver) */
+    /* Barra superiore nera (senza livelli, oro o silver) */
     .top-strip {
       background-color: #0b0e12;
       height: 44px;
@@ -148,7 +148,7 @@
     .sub-bar {
       background-color: #0f1419;
       padding: 0 22px;
-      height: 54px;
+      min-height: 54px;
       display: flex;
       align-items: center;
     }
@@ -161,19 +161,20 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+      flex-wrap: wrap;
     }
 
     .filter-row {
       display: flex;
       align-items: stretch;
-      height: 54px;
+      min-height: 54px;
       gap: 2px;
       flex-wrap: wrap;
     }
 
     .filter-pill {
       color: #cbd5e1;
-      padding: 0 16px;
+      padding: 0 14px;
       background: transparent;
       border: none;
       font-family: inherit;
@@ -624,6 +625,8 @@
         <button type="button" class="filter-pill active" data-filter="all">ALL</button>
         <button type="button" class="filter-pill" data-filter="archive">ARCHIVE</button>
         <button type="button" class="filter-pill" data-filter="community">COMMUNITY</button>
+        <button type="button" class="filter-pill" data-filter="regama">REGAMA GAMES</button>
+        <button type="button" class="filter-pill" data-filter="openkogama">OPENKOGAMA</button>
         <button type="button" class="filter-pill" data-filter="deleted" id="deletedFilterBtn" style="display:none;">DELETED (MOD)</button>
       </div>
       <input type="text" class="search-input" id="searchInput" placeholder="Search pages..." />
@@ -757,14 +760,21 @@
     function renderGrid() {
       const q = searchInput.value.trim().toLowerCase();
       const filtered = allPages.filter((p) => {
+        const cat = String(p.category || "").toLowerCase();
+        const tag = String(p.tag || "").toLowerCase();
+
         if (activeFilter === "deleted") {
           if (!p.deleted) return false;
         } else {
           if (p.deleted) return false;
-          if (activeFilter === "archive" && p.category !== "archive") return false;
-          if (activeFilter === "community" && p.category !== "community") return false;
+          if (activeFilter === "archive" && cat !== "archive") return false;
+          if (activeFilter === "community" && cat !== "community") return false;
+          if (activeFilter === "regama" && cat !== "regama" && !tag.includes("regama")) return false;
+          if (activeFilter === "openkogama" && cat !== "openkogama" && !tag.includes("openkogama")) return false;
         }
-        return (p.title || "").toLowerCase().includes(q);
+
+        const haystack = `${p.title || ""} ${p.owner || ""} ${p.tag || ""} ${p.category || ""}`.toLowerCase();
+        return haystack.includes(q);
       });
 
       pagesGrid.innerHTML = "";
