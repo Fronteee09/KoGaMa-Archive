@@ -289,6 +289,12 @@
             <button type="button" class="choice-option" data-section="community">
               <span>&#9733;</span> Community
             </button>
+            <button type="button" class="choice-option" data-section="regama">
+              <span>&#9654;</span> ReGaMa Games
+            </button>
+            <button type="button" class="choice-option" data-section="openkogama">
+              <span>&#9679;</span> OpenKoGaMa
+            </button>
           </div>
         </div>
 
@@ -340,6 +346,7 @@
     };
 
     const MOD_UID = "jVKd4Kdc7iS0ZUMCN1WVxCEQknE2";
+    const ALLOWED_SECTIONS = ["archive", "community", "regama", "openkogama"];
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -381,7 +388,8 @@
 
     document.querySelectorAll(".choice-option").forEach((opt) => {
       opt.addEventListener("click", () => {
-        selectedSection = opt.dataset.section === "community" ? "community" : "archive";
+        const sec = opt.dataset.section;
+        selectedSection = ALLOWED_SECTIONS.includes(sec) ? sec : "archive";
         document.querySelectorAll(".choice-option").forEach((o) => o.classList.remove("selected"));
         opt.classList.add("selected");
       });
