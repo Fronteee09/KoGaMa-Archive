@@ -8,508 +8,678 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0284c7" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: Arial, Helvetica, sans-serif;
-      background: linear-gradient(180deg, #4b5c6e 0%, #3d4c5c 55%, #33404e 100%);
-      color: #ffffff;
-      min-height: 100vh;
+    @font-face {
+      font-family: "KoGaMaFont";
+      src:
+        local("KoGaMa"),
+        url("kogama.woff2") format("woff2"),
+        url("kogama.woff") format("woff"),
+        url("kogama.ttf") format("truetype");
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
     }
 
-    .account-bar {
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100vh;
+      font-family: "KoGaMaFont", Arial, Helvetica, sans-serif;
+      color: #ffffff;
+      background-color: #3a4a5a;
+      overflow-x: hidden;
+    }
+
+    /* Barra superiore nera (uguale allo screenshot, senza livelli/oro/silver) */
+    .top-strip {
       background-color: #0b0e12;
       height: 44px;
-      padding: 0 24px;
+      padding: 0 22px;
       display: flex;
       justify-content: flex-end;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
+      font-size: 12px;
+      font-weight: bold;
     }
 
-    .mail-pill {
+    .mail-btn {
       background-color: #dc2626;
       color: #ffffff;
+      border: none;
+      border-radius: 2px;
+      padding: 5px 12px;
       font-size: 11px;
       font-weight: bold;
-      text-transform: uppercase;
-      padding: 4px 9px;
-      border-radius: 2px;
+      font-family: Arial, Helvetica, sans-serif;
       text-decoration: none;
-    }
-
-    .account-link {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      text-decoration: none;
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: bold;
-    }
-
-    .pfp {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid #facc15;
-      background-color: #334155;
+      cursor: pointer;
     }
 
     .mod-badge {
-      display: none;
       background-color: #facc15;
-      color: #11171f;
+      color: #0f172a;
       font-size: 10px;
       font-weight: bold;
-      padding: 2px 5px;
+      padding: 3px 7px;
       border-radius: 2px;
+      font-family: Arial, Helvetica, sans-serif;
+      display: none;
+    }
+
+    .mod-badge.visible {
+      display: inline-block;
+    }
+
+    .account-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: bold;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .account-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background-color: #f59e0b;
+      border: 2px solid #ffffff;
+      object-fit: cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #ffffff;
+      overflow: hidden;
     }
 
     .icon-btn {
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 14px;
+      cursor: pointer;
       background: transparent;
       border: none;
-      color: #e2e8f0;
-      font-size: 15px;
-      cursor: pointer;
-      padding: 4px 6px;
-      border-radius: 2px;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
     }
 
-    .icon-btn:hover {
-      background-color: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
+    /* Banner azzurro con tab */
+    .hero-bar {
+      background: linear-gradient(180deg, #00a8e8 0%, #0095d9 100%);
+      padding: 28px 22px 0 22px;
     }
 
-    .blue-banner {
-      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
-      padding: 28px 24px 0 24px;
+    .hero-inner {
+      max-width: 1260px;
+      margin: 0 auto;
     }
 
-    .nav-tabs {
+    .tabs-row {
       display: flex;
       gap: 6px;
-      list-style: none;
       flex-wrap: wrap;
     }
 
-    .nav-tabs button {
-      background-color: transparent;
+    .tab-item {
       color: #ffffff;
-      border: none;
-      padding: 14px 24px;
-      font-size: 14px;
+      text-decoration: none;
+      padding: 12px 22px;
+      font-size: 13px;
       font-weight: bold;
-      text-transform: uppercase;
-      cursor: pointer;
+      letter-spacing: 0.4px;
       border-radius: 2px 2px 0 0;
     }
 
-    .nav-tabs button:hover {
-      background-color: rgba(255, 255, 255, 0.15);
+    .tab-item:hover {
+      background-color: rgba(255, 255, 255, 0.14);
     }
 
-    .nav-tabs button.active {
+    .tab-item.active {
       background-color: #ffffff;
-      color: #11171f;
+      color: #0f172a;
     }
 
+    /* Sub-bar nera con filtri e ricerca */
     .sub-bar {
-      background-color: #0b0e12;
-      padding: 0 24px;
-      min-height: 52px;
+      background-color: #0f1419;
+      padding: 0 22px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+    }
+
+    .sub-bar-inner {
+      width: 100%;
+      max-width: 1260px;
+      margin: 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
+      gap: 12px;
     }
 
-    .filter-group {
+    .filter-row {
       display: flex;
       align-items: stretch;
-      height: 52px;
+      height: 54px;
+      gap: 2px;
       flex-wrap: wrap;
     }
 
-    .filter-btn {
-      background: transparent;
+    .filter-pill {
       color: #cbd5e1;
-      border: none;
       padding: 0 16px;
-      font-size: 12px;
+      background: transparent;
+      border: none;
+      font-family: inherit;
+      font-size: 11px;
       font-weight: bold;
-      text-transform: uppercase;
+      letter-spacing: 0.4px;
       cursor: pointer;
     }
 
-    .filter-btn:hover {
+    .filter-pill:hover {
       color: #ffffff;
     }
 
-    .filter-btn.active {
-      background-color: #0284c7;
+    .filter-pill.active {
+      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
       color: #ffffff;
     }
 
-    .search-box input {
-      padding: 8px 12px;
-      border: 1px solid #1e293b;
-      border-radius: 2px;
+    .search-input {
       background-color: #ffffff;
-      color: #11171f;
-      font-size: 13px;
-      width: 240px;
-    }
-
-    .container {
-      max-width: 1120px;
-      margin: 26px auto;
-      padding: 0 20px 36px 20px;
-    }
-
-    .posts-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 18px;
-    }
-
-    .post-card {
-      background-color: rgba(34, 44, 56, 0.92);
-      border: 2px solid rgba(11, 14, 18, 0.85);
+      color: #0f172a;
+      border: none;
       border-radius: 2px;
-      overflow: hidden;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
-      transition: transform 0.14s ease, border-color 0.14s ease;
-    }
-
-    .post-card:hover {
-      transform: translateY(-2px);
-      border-color: #0ea5e9;
-    }
-
-    .post-cover {
-      width: 100%;
-      height: 150px;
-      object-fit: cover;
-      display: block;
-      background-color: #161d26;
-    }
-
-    .no-cover-box {
-      width: 100%;
-      height: 150px;
-      background: linear-gradient(180deg, #1b2430 0%, #141b24 100%);
-      color: #94a3b8;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      padding: 8px 12px;
       font-size: 13px;
-      font-weight: bold;
-      letter-spacing: 0.3px;
+      font-family: Arial, Helvetica, sans-serif;
+      width: 240px;
+      max-width: 100%;
     }
 
-    .post-card-footer {
-      padding: 10px 12px;
+    /* Area contenuto */
+    .main-wrap {
+      background-color: #3f4f5f;
+      min-height: calc(100vh - 170px);
+      padding: 28px 22px 60px 22px;
+    }
+
+    .content-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+    }
+
+    .empty-state {
+      color: #e2e8f0;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 13px;
+      padding: 8px 4px;
+    }
+
+    /* GRIGLIA CARD */
+    .pages-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .page-card {
+      cursor: pointer;
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
 
-    .post-title {
-      font-size: 14px;
-      font-weight: bold;
+    .card-thumb {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background-color: #1e293b;
+      border-radius: 2px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .card-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-thumb-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: #cbd5e1;
+      background: linear-gradient(135deg, #334155, #1e293b);
+    }
+
+    .card-badge-count {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background-color: rgba(15, 23, 42, 0.72);
       color: #ffffff;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 2px 6px;
+      border-radius: 2px;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: bold;
+      color: #f8fafc;
+      text-transform: uppercase;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
     }
 
-    .section-tag {
-      display: inline-block;
-      align-self: flex-start;
-      padding: 2px 7px;
-      font-size: 10px;
-      font-weight: bold;
-      text-transform: uppercase;
-      border-radius: 2px;
-    }
-
-    .section-tag.archive {
-      background-color: #0284c7;
-      color: #ffffff;
-    }
-
-    .section-tag.community {
-      background-color: #16a34a;
-      color: #ffffff;
-    }
-
-    .modal-backdrop {
+    /* VISTA DETTAGLIO PAGINA */
+    .detail-view {
       display: none;
-      position: fixed;
-      inset: 0;
-      background-color: rgba(0, 0, 0, 0.72);
-      z-index: 999;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
     }
 
-    .modal-backdrop.open {
-      display: flex;
+    .detail-view.visible {
+      display: block;
     }
 
-    .modal-card {
-      width: 100%;
-      max-width: 680px;
-      max-height: 88vh;
-      overflow-y: auto;
-      background-color: #1e293b;
+    .back-btn {
+      background-color: rgba(15, 23, 42, 0.75);
       color: #ffffff;
-      border: 2px solid #0b0e12;
+      border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 2px;
-      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65);
-    }
-
-    .modal-head {
-      background-color: #0b0e12;
-      padding: 13px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 2;
-    }
-
-    .modal-head h2 {
-      font-size: 16px;
-      text-transform: uppercase;
-    }
-
-    .close-btn {
-      background: transparent;
-      border: none;
-      color: #cbd5e1;
-      font-size: 20px;
+      padding: 6px 12px;
+      font-size: 12px;
       font-weight: bold;
+      font-family: inherit;
       cursor: pointer;
+      margin-bottom: 16px;
     }
 
-    .modal-body {
-      padding: 18px;
+    .back-btn:hover {
+      background-color: #0284c7;
+    }
+
+    .detail-layout {
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .hero-card {
+      background-color: #1e293b;
+      border-radius: 2px;
+      overflow: hidden;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero-image {
+      width: 100%;
+      aspect-ratio: 16 / 8;
+      object-fit: cover;
+      display: block;
+      background-color: #0f172a;
+    }
+
+    /* Solo "Post", non funzionante */
+    .post-bar {
+      width: 100%;
+      background-color: #65a30d;
+      color: #ffffff;
+      text-align: center;
+      padding: 14px;
+      font-size: 18px;
+      font-weight: bold;
+      border: none;
+      font-family: inherit;
+      cursor: default;
+      user-select: none;
+    }
+
+    .detail-title {
+      font-size: 32px;
+      font-weight: bold;
+      margin-top: 16px;
+      color: #ffffff;
+    }
+
+    .detail-owners {
+      font-size: 12px;
+      color: #cbd5e1;
+      font-family: Arial, Helvetica, sans-serif;
+      margin-top: 4px;
+    }
+
+    .detail-owners strong {
+      color: #ffffff;
+    }
+
+    .detail-desc {
+      font-size: 14px;
+      color: #cbd5e1;
+      font-family: Arial, Helvetica, sans-serif;
+      margin: 14px 0 18px 0;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    /* Sidebar Game stats + tasto Like funzionante */
+    .stats-sidebar {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .detail-cover {
-      width: 100%;
-      max-height: 280px;
-      object-fit: cover;
-      border-radius: 2px;
-    }
-
-    .detail-no-cover {
-      width: 100%;
-      height: 150px;
-      background-color: #0f172a;
-      color: #94a3b8;
-      border: 1px solid #334155;
-      border-radius: 2px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
+    .stats-heading {
+      font-size: 16px;
       font-weight: bold;
+      color: #e2e8f0;
     }
 
-    .detail-meta {
+    .stats-box {
+      background-color: #364152;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 2px;
+      padding: 10px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
+      font-size: 13px;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #f8fafc;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+    }
+
+    .like-btn {
+      background-color: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 2px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: bold;
+      font-family: Arial, Helvetica, sans-serif;
+      cursor: pointer;
+    }
+
+    .like-btn:hover {
+      border-color: #ffffff;
+    }
+
+    .like-btn.liked {
+      background-color: #dc2626;
+      border-color: #fca5a5;
+      color: #ffffff;
+    }
+
+    .published-date {
       font-size: 12px;
       color: #cbd5e1;
+      font-family: Arial, Helvetica, sans-serif;
     }
 
-    .detail-body {
-      font-size: 14px;
-      line-height: 1.6;
-      color: #f1f5f9;
-      white-space: pre-wrap;
-      word-break: break-word;
-      padding-bottom: 12px;
-      border-bottom: 1px solid #334155;
-    }
-
-    .action-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .section-select {
-      background-color: #0f172a;
+    .tag-pill {
+      display: inline-block;
+      background-color: #65a30d;
       color: #ffffff;
-      border: 1px solid #475569;
-      border-radius: 2px;
-      padding: 7px 10px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: bold;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-
-    .btn-blue {
-      background-color: #0284c7;
-      color: #ffffff;
-      border: none;
+      font-family: Arial, Helvetica, sans-serif;
+      padding: 4px 10px;
       border-radius: 2px;
-      padding: 8px 14px;
-      font-size: 12px;
-      font-weight: bold;
-      text-transform: uppercase;
-      cursor: pointer;
+      width: fit-content;
     }
 
-    .btn-blue:hover { background-color: #0369a1; }
-
-    .btn-red {
-      background-color: #dc2626;
-      color: #ffffff;
-      border: none;
-      border-radius: 2px;
-      padding: 8px 14px;
-      font-size: 12px;
-      font-weight: bold;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-
-    .btn-red:hover { background-color: #b91c1c; }
-
-    .comments-section h3 {
-      font-size: 13px;
-      text-transform: uppercase;
-      margin-bottom: 10px;
-    }
-
+    /* Form e lista commenti funzionanti con foto profilo */
     .comment-form {
       display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .comment-form input {
-      flex: 1;
-      padding: 9px 11px;
-      border: 1px solid #334155;
-      border-radius: 2px;
-      background-color: #ffffff;
-      color: #11171f;
-      font-size: 13px;
-    }
-
-    .comment-list {
-      display: flex;
       flex-direction: column;
       gap: 8px;
+      margin-bottom: 18px;
     }
 
-    .comment-item {
-      background-color: #0f172a;
-      border: 1px solid #334155;
+    .comment-input-box {
+      width: 100%;
+      height: 68px;
+      background-color: #ffffff;
+      color: #0f172a;
+      border: 1px solid #94a3b8;
       border-radius: 2px;
-      padding: 9px 11px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: Arial, Helvetica, sans-serif;
+      resize: vertical;
+    }
+
+    .comment-submit-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .comment-submit-btn {
+      background-color: #0284c7;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 2px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: bold;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .comment-status {
+      font-size: 12px;
+      color: #fde047;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .comments-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .comment-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .comment-avatar-link {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #0369a1);
+      border: 2px solid #ffffff;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: bold;
+      color: #ffffff;
+      overflow: hidden;
+      text-decoration: none;
+    }
+
+    .comment-avatar-link img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .comment-bubble {
+      position: relative;
+      flex: 1;
+      background-color: #d1d5db;
+      color: #1f2937;
+      border-radius: 2px;
+      padding: 10px 14px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 13px;
+      line-height: 1.4;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .comment-bubble::before {
+      content: "";
+      position: absolute;
+      left: -8px;
+      top: 14px;
+      border-width: 7px 8px 7px 0;
+      border-style: solid;
+      border-color: transparent #d1d5db transparent transparent;
+    }
+
+    .comment-meta {
+      margin-bottom: 4px;
       font-size: 13px;
     }
 
-    .comment-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      color: #94a3b8;
+    .comment-meta a {
+      color: #111827;
       font-weight: bold;
-      margin-bottom: 4px;
+      text-decoration: none;
     }
 
-    @media (max-width: 640px) {
-      .filter-group {
-        height: auto;
+    .comment-meta a:hover {
+      text-decoration: underline;
+    }
+
+    .comment-meta span {
+      color: #4b5563;
+      font-size: 12px;
+      margin-left: 6px;
+    }
+
+    @media (max-width: 960px) {
+      .pages-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      .filter-btn {
-        padding: 12px 12px;
+      .detail-layout {
+        grid-template-columns: 1fr;
       }
-      .search-box input {
-        width: 100%;
+    }
+
+    @media (max-width: 520px) {
+      .pages-grid {
+        grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
 <body>
 
-  <div class="account-bar">
-    <a href="account.html" class="mail-pill" id="mailBadge">MAIL (0)</a>
-    <a href="account.html" class="account-link" title="Go to profile">
-      <span class="mod-badge" id="modBadge">MOD</span>
-      <span id="navUsername">Account</span>
-      <img src="withoutprofile.png" alt="Profile" class="pfp" id="navPfp" />
+  <!-- Barra superiore nera (senza livelli, oro o silver) -->
+  <div class="top-strip">
+    <a href="account.html#mail" class="mail-btn" id="mailBtn">MAIL (0)</a>
+    <span class="mod-badge" id="modBadge">MOD</span>
+    <a href="account.html" class="account-chip" id="accountLink">
+      <span id="accountName">ACCOUNT</span>
+      <span class="account-avatar" id="accountAvatar">?</span>
     </a>
-    <a href="account.html" class="icon-btn" title="Notifications">&#128276;</a>
+    <a href="account.html#notifications" class="icon-btn" title="Notifications">&#128276;</a>
     <a href="account.html" class="icon-btn" title="Account settings">&#9881;</a>
   </div>
 
-  <header class="blue-banner">
-    <nav>
-      <ul class="nav-tabs">
-        <li><button type="button" class="active" id="tabPages">PAGES</button></li>
-        <li><button type="button" id="tabCreate">CREATE</button></li>
-        <li><button type="button" id="tabMarketplace">MARKETPLACE</button></li>
-        <li><button type="button" id="tabNews">NEWS</button></li>
-        <li><button type="button" id="tabGuides">GUIDES</button></li>
-        <li><button type="button" id="tabChats">CHATS</button></li>
-      </ul>
-    </nav>
+  <!-- Barra azzurra con tab -->
+  <header class="hero-bar">
+    <div class="hero-inner">
+      <div class="tabs-row">
+        <a href="index.html" class="tab-item active">PAGES</a>
+        <a href="create.html" class="tab-item">CREATE</a>
+        <a href="marketplace.html" class="tab-item">MARKETPLACE</a>
+        <a href="news.html" class="tab-item">NEWS</a>
+        <a href="guides.html" class="tab-item">GUIDES</a>
+        <a href="chats.html" class="tab-item">CHATS</a>
+      </div>
+    </div>
   </header>
 
+  <!-- Barra nera filtri -->
   <div class="sub-bar">
-    <div class="filter-group">
-      <button type="button" class="filter-btn active" data-filter="all">ALL</button>
-      <button type="button" class="filter-btn" data-filter="archive">ARCHIVE</button>
-      <button type="button" class="filter-btn" data-filter="community">COMMUNITY</button>
-      <button type="button" class="filter-btn" data-filter="deleted" id="deletedFilterBtn" style="display:none;">DELETED (MOD)</button>
-    </div>
-    <div class="search-box">
-      <input type="text" id="searchInput" placeholder="Search pages..." />
-    </div>
-  </div>
-
-  <main class="container">
-    <section class="posts-grid" id="postsGrid">
-      <div style="font-size:13px; color:#cbd5e1;">Loading pages...</div>
-    </section>
-  </main>
-
-  <div class="modal-backdrop" id="postModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h2 id="detailTitle">Page</h2>
-        <button type="button" class="close-btn" id="closePostModalBtn" aria-label="Close">&times;</button>
+    <div class="sub-bar-inner">
+      <div class="filter-row" role="tablist">
+        <button type="button" class="filter-pill active" data-filter="all">ALL</button>
+        <button type="button" class="filter-pill" data-filter="archive">ARCHIVE</button>
+        <button type="button" class="filter-pill" data-filter="community">COMMUNITY</button>
+        <button type="button" class="filter-pill" data-filter="deleted" id="deletedFilterBtn" style="display:none;">DELETED (MOD)</button>
       </div>
-      <div class="modal-body" id="postModalBody"></div>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search pages..." />
     </div>
   </div>
+
+  <main class="main-wrap">
+    <div class="content-inner">
+      <div id="emptyState" class="empty-state">No archive pages found.</div>
+      <section class="pages-grid" id="pagesGrid"></section>
+
+      <!-- Vista dettaglio pagina -->
+      <section class="detail-view" id="detailView">
+        <button type="button" class="back-btn" id="backToGridBtn">&lt; Back to Pages</button>
+
+        <div class="detail-layout">
+          <div>
+            <div class="hero-card">
+              <img id="detailImage" class="hero-image" src="" alt="Page preview" />
+              <div class="post-bar">Post</div>
+            </div>
+
+            <h1 class="detail-title" id="detailTitle"></h1>
+            <div class="detail-owners">Owners: <strong id="detailOwner"></strong></div>
+            <p class="detail-desc" id="detailDesc"></p>
+
+            <form class="comment-form" id="commentForm">
+              <textarea
+                class="comment-input-box"
+                id="commentInput"
+                placeholder="Write a comment..."
+                maxlength="400"
+              ></textarea>
+              <div class="comment-submit-row">
+                <button type="submit" class="comment-submit-btn">Send Comment</button>
+                <span class="comment-status" id="commentStatus"></span>
+              </div>
+            </form>
+
+            <div class="comments-list" id="detailComments"></div>
+          </div>
+
+          <aside class="stats-sidebar">
+            <div class="stats-heading">Game stats</div>
+            <div class="stats-box">
+              <span id="statOnline">0</span>
+              <span id="statClicks">0</span>
+              <button type="button" class="like-btn" id="likeBtn">&#9829; <span id="statLikes">0</span></button>
+            </div>
+            <div class="published-date" id="detailDate"></div>
+            <div class="tag-pill" id="detailTag">KoGaMa Archive</div>
+          </aside>
+        </div>
+      </section>
+    </div>
+  </main>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
@@ -518,13 +688,13 @@
       getFirestore,
       collection,
       query,
-      orderBy,
       where,
-      getDocs,
-      getDoc,
       doc,
-      updateDoc,
+      getDoc,
+      setDoc,
+      deleteDoc,
       addDoc,
+      onSnapshot,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
@@ -539,353 +709,308 @@
     };
 
     const MOD_UID = "jVKd4Kdc7iS0ZUMCN1WVxCEQknE2";
-
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
     let currentUser = null;
-    let isMod = false;
-    let allPages = [];
+    let currentProfile = { username: "Guest", avatar: "" };
     let activeFilter = "all";
-    let activePost = null;
+    let allPages = [];
+    let currentPage = null;
+    let unsubComments = null;
+    let unsubLikes = null;
+    let isLikedByMe = false;
 
-    const navUsername = document.getElementById("navUsername");
-    const navPfp = document.getElementById("navPfp");
+    const accountName = document.getElementById("accountName");
+    const accountAvatar = document.getElementById("accountAvatar");
     const modBadge = document.getElementById("modBadge");
-    const mailBadge = document.getElementById("mailBadge");
     const deletedFilterBtn = document.getElementById("deletedFilterBtn");
-    const postsGrid = document.getElementById("postsGrid");
+    const mailBtn = document.getElementById("mailBtn");
     const searchInput = document.getElementById("searchInput");
-    const postModal = document.getElementById("postModal");
-    const postModalBody = document.getElementById("postModalBody");
-    const detailTitle = document.getElementById("detailTitle");
+    const emptyState = document.getElementById("emptyState");
+    const pagesGrid = document.getElementById("pagesGrid");
+    const detailView = document.getElementById("detailView");
+    const backToGridBtn = document.getElementById("backToGridBtn");
+    const likeBtn = document.getElementById("likeBtn");
+    const statLikes = document.getElementById("statLikes");
+    const commentForm = document.getElementById("commentForm");
+    const commentInput = document.getElementById("commentInput");
+    const commentStatus = document.getElementById("commentStatus");
+    const detailComments = document.getElementById("detailComments");
 
-    function getPostSection(post) {
-      const raw = String(post?.section || post?.category || "archive").toLowerCase();
-      return raw === "community" ? "community" : "archive";
+    function setAvatarElement(el, name, photoUrl) {
+      el.innerHTML = "";
+      if (photoUrl) {
+        const img = document.createElement("img");
+        img.src = photoUrl;
+        img.alt = name || "User";
+        img.style.width = "100%";
+        img.style.height = "100%";
+        img.style.objectFit = "cover";
+        el.appendChild(img);
+      } else {
+        el.textContent = (name || "?").charAt(0).toUpperCase();
+      }
     }
 
-    document.getElementById("tabPages").addEventListener("click", () => {
-      window.location.href = "index.html";
-    });
-    document.getElementById("tabCreate").addEventListener("click", () => {
-      window.location.href = "create.html";
-    });
-    document.getElementById("tabMarketplace").addEventListener("click", () => {
-      window.location.href = "marketplace.html";
-    });
-    document.getElementById("tabNews").addEventListener("click", () => {
-      window.location.href = "news.html";
-    });
-    document.getElementById("tabGuides").addEventListener("click", () => {
-      window.location.href = "guides.html";
-    });
-    document.getElementById("tabChats").addEventListener("click", () => {
-      window.location.href = "chats.html";
+    function renderGrid() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = allPages.filter((p) => {
+        if (activeFilter === "deleted") {
+          if (!p.deleted) return false;
+        } else {
+          if (p.deleted) return false;
+          if (activeFilter === "archive" && p.category !== "archive") return false;
+          if (activeFilter === "community" && p.category !== "community") return false;
+        }
+        return (p.title || "").toLowerCase().includes(q);
+      });
+
+      pagesGrid.innerHTML = "";
+      if (filtered.length === 0) {
+        emptyState.style.display = "block";
+        pagesGrid.style.display = "none";
+        return;
+      }
+
+      emptyState.style.display = "none";
+      pagesGrid.style.display = "grid";
+
+      filtered.forEach((page) => {
+        const card = document.createElement("article");
+        card.className = "page-card";
+        card.innerHTML = `
+          <div class="card-thumb">
+            ${
+              page.image
+                ? `<img src="${escapeAttr(page.image)}" alt="${escapeHtml(page.title)}" />`
+                : `<div class="card-thumb-placeholder">${escapeHtml(page.title || "Post")}</div>`
+            }
+            <div class="card-badge-count">${page.likesCount || 0}</div>
+          </div>
+          <div class="card-title">${escapeHtml(page.title || "Untitled")}</div>
+        `;
+        card.addEventListener("click", () => openDetail(page));
+        pagesGrid.appendChild(card);
+      });
+    }
+
+    function openDetail(page) {
+      currentPage = page;
+      emptyState.style.display = "none";
+      pagesGrid.style.display = "none";
+      detailView.classList.add("visible");
+
+      const img = document.getElementById("detailImage");
+      if (page.image) {
+        img.src = page.image;
+        img.style.display = "block";
+      } else {
+        img.removeAttribute("src");
+        img.style.display = "none";
+      }
+
+      document.getElementById("detailTitle").textContent = page.title || "Untitled";
+      document.getElementById("detailOwner").textContent = page.owner || "Community";
+      document.getElementById("detailDesc").textContent = page.description || "";
+      document.getElementById("statOnline").textContent = `Players: ${page.online || 0}`;
+      document.getElementById("statClicks").textContent = `Clicks: ${page.clicks || 0}`;
+      document.getElementById("detailDate").textContent = page.date || "";
+      document.getElementById("detailTag").textContent = page.tag || "KoGaMa Archive";
+      commentStatus.textContent = "";
+
+      subscribeLikes(page.id);
+      subscribeComments(page.id);
+    }
+
+    function subscribeLikes(pageId) {
+      if (typeof unsubLikes === "function") {
+        unsubLikes();
+        unsubLikes = null;
+      }
+      unsubLikes = onSnapshot(collection(db, "pages", pageId, "likes"), (snap) => {
+        statLikes.textContent = String(snap.size);
+        isLikedByMe = !!(currentUser && snap.docs.some((d) => d.id === currentUser.uid));
+        likeBtn.classList.toggle("liked", isLikedByMe);
+      });
+    }
+
+    likeBtn.addEventListener("click", async () => {
+      if (!currentPage) return;
+      if (!currentUser) {
+        commentStatus.textContent = "Sign in on account.html to like posts.";
+        return;
+      }
+      const likeRef = doc(db, "pages", currentPage.id, "likes", currentUser.uid);
+      try {
+        if (isLikedByMe) {
+          await deleteDoc(likeRef);
+        } else {
+          await setDoc(likeRef, {
+            uid: currentUser.uid,
+            username: currentProfile.username,
+            createdAt: serverTimestamp()
+          });
+        }
+      } catch (err) {
+        commentStatus.textContent = `Like error: ${err.message}`;
+      }
     });
 
-    document.querySelectorAll(".filter-btn").forEach((btn) => {
+    function subscribeComments(pageId) {
+      if (typeof unsubComments === "function") {
+        unsubComments();
+        unsubComments = null;
+      }
+      unsubComments = onSnapshot(collection(db, "pages", pageId, "comments"), (snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        list.sort((a, b) => {
+          const ta = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
+          const tb = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
+          return tb - ta;
+        });
+
+        detailComments.innerHTML = "";
+        if (list.length === 0) {
+          detailComments.innerHTML = `<div style="font-size:13px; color:#cbd5e1; font-family:Arial,sans-serif;">No comments yet.</div>`;
+          return;
+        }
+
+        list.forEach((c) => {
+          const row = document.createElement("div");
+          row.className = "comment-row";
+          const profileUrl = c.authorUid ? `account.html?uid=${encodeURIComponent(c.authorUid)}` : "account.html";
+          const whenText = formatRelativeTime(c.createdAt);
+
+          const avatarLink = document.createElement("a");
+          avatarLink.className = "comment-avatar-link";
+          avatarLink.href = profileUrl;
+          setAvatarElement(avatarLink, c.authorName || "User", c.authorAvatar || "");
+
+          const bubble = document.createElement("div");
+          bubble.className = "comment-bubble";
+          bubble.innerHTML = `
+            <div class="comment-meta">
+              <a href="${escapeAttr(profileUrl)}">${escapeHtml(c.authorName || "User")}</a>
+              <span>${escapeHtml(whenText)}</span>
+            </div>
+            <div>${escapeHtml(c.text || "")}</div>
+          `;
+
+          row.appendChild(avatarLink);
+          row.appendChild(bubble);
+          detailComments.appendChild(row);
+        });
+      }, (err) => {
+        detailComments.innerHTML = `<div style="font-size:13px; color:#fca5a5;">${escapeHtml(err.message)}</div>`;
+      });
+    }
+
+    commentForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentPage) return;
+      if (!currentUser) {
+        commentStatus.textContent = "Sign in on account.html to post comments.";
+        return;
+      }
+      const text = commentInput.value.trim();
+      if (!text) return;
+
+      commentStatus.textContent = "Posting...";
+      try {
+        await addDoc(collection(db, "pages", currentPage.id, "comments"), {
+          text,
+          authorUid: currentUser.uid,
+          authorName: currentProfile.username,
+          authorAvatar: currentProfile.avatar || "",
+          createdAt: serverTimestamp()
+        });
+        commentInput.value = "";
+        commentStatus.textContent = "";
+      } catch (err) {
+        commentStatus.textContent = `Comment error: ${err.message}`;
+      }
+    });
+
+    function formatRelativeTime(ts) {
+      if (!ts || !ts.toMillis) return "just now";
+      const diffSec = Math.max(0, Math.floor((Date.now() - ts.toMillis()) / 1000));
+      if (diffSec < 60) return "just now";
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}m ago`;
+      const diffHours = Math.floor(diffMin / 60);
+      if (diffHours < 24) return `${diffHours}h ago`;
+      const diffDays = Math.floor(diffHours / 24);
+      return `${diffDays} days ago`;
+    }
+
+    document.querySelectorAll(".filter-pill").forEach((btn) => {
       btn.addEventListener("click", () => {
         activeFilter = btn.dataset.filter;
-        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".filter-pill").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        renderPages();
+        detailView.classList.remove("visible");
+        renderGrid();
       });
     });
 
-    document.getElementById("closePostModalBtn").addEventListener("click", () => {
-      postModal.classList.remove("open");
-      activePost = null;
+    backToGridBtn.addEventListener("click", () => {
+      detailView.classList.remove("visible");
+      renderGrid();
     });
 
-    postModal.addEventListener("click", (e) => {
-      if (e.target === postModal) {
-        postModal.classList.remove("open");
-        activePost = null;
-      }
+    searchInput.addEventListener("input", () => {
+      detailView.classList.remove("visible");
+      renderGrid();
     });
 
-    async function updateMailCount(uid) {
-      if (!uid) {
-        mailBadge.textContent = "MAIL (0)";
-        return;
+    onSnapshot(collection(db, "pages"), (snap) => {
+      allPages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      if (!detailView.classList.contains("visible")) {
+        renderGrid();
       }
-      try {
-        const q = query(collection(db, "notifications"), where("targetUid", "==", uid));
-        const snap = await getDocs(q);
-        mailBadge.textContent = `MAIL (${snap.size})`;
-      } catch {
-        mailBadge.textContent = "MAIL (0)";
-      }
-    }
+    }, () => {
+      allPages = [];
+      renderGrid();
+    });
 
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
-      isMod = !!(user && user.uid === MOD_UID);
-      modBadge.style.display = isMod ? "inline-block" : "none";
+      const isMod = !!(user && user.uid === MOD_UID);
+      modBadge.classList.toggle("visible", isMod);
       deletedFilterBtn.style.display = isMod ? "inline-block" : "none";
-      if (!isMod && activeFilter === "deleted") {
-        activeFilter = "all";
-        document.querySelectorAll(".filter-btn").forEach((b) => {
-          b.classList.toggle("active", b.dataset.filter === "all");
-        });
-      }
 
       if (user) {
-        let avatarUrl = "withoutprofile.png";
+        let username = user.displayName || "Account";
+        let avatar = user.photoURL || "";
         try {
           const snap = await getDoc(doc(db, "users", user.uid));
-          if (snap.exists() && snap.data().avatar) avatarUrl = snap.data().avatar;
+          if (snap.exists()) {
+            const data = snap.data() || {};
+            if (data.username) username = data.username;
+            if (data.avatar || data.photoURL) avatar = data.avatar || data.photoURL;
+          }
         } catch {}
-        const localSaved = JSON.parse(localStorage.getItem("kogamaArchiveProfile") || "null");
-        if (avatarUrl === "withoutprofile.png" && localSaved && localSaved.uid === user.uid && localSaved.avatar) {
-          avatarUrl = localSaved.avatar;
-        }
-        navPfp.src = avatarUrl;
-        navUsername.textContent = user.displayName || "Account";
-        await updateMailCount(user.uid);
-      } else {
-        navPfp.src = "withoutprofile.png";
-        navUsername.textContent = "Account";
-        mailBadge.textContent = "MAIL (0)";
-      }
+        currentProfile = { username, avatar };
+        accountName.textContent = username;
+        setAvatarElement(accountAvatar, username, avatar);
 
-      renderPages();
-      if (activePost) {
-        await openPostModal(activePost);
+        const qMail = query(
+          collection(db, "notifications"),
+          where("targetUid", "==", user.uid),
+          where("read", "==", false)
+        );
+        onSnapshot(qMail, (snap) => {
+          mailBtn.textContent = `MAIL (${snap.size})`;
+        }, () => {});
+      } else {
+        currentProfile = { username: "Guest", avatar: "" };
+        accountName.textContent = "ACCOUNT";
+        setAvatarElement(accountAvatar, "?", "");
+        mailBtn.textContent = "MAIL (0)";
       }
     });
-
-    async function loadPages() {
-      try {
-        const q = query(collection(db, "pages"), orderBy("createdAt", "desc"));
-        const snap = await getDocs(q);
-        allPages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        renderPages();
-
-        const params = new URLSearchParams(window.location.search);
-        const openId = params.get("open");
-        if (openId) {
-          const found = allPages.find((item) => item.id === openId);
-          if (found) await openPostModal(found);
-        }
-      } catch (err) {
-        postsGrid.innerHTML = `<div style="font-size:13px; color:#fca5a5;">Error loading pages: ${escapeHtml(err.message)}</div>`;
-      }
-    }
-
-    function renderCoverBlock(coverImage, altText, isDetail = false) {
-      if (coverImage && String(coverImage).trim()) {
-        return `<img src="${escapeHtml(coverImage)}" alt="${escapeHtml(altText)}" class="${isDetail ? "detail-cover" : "post-cover"}" />`;
-      }
-      return `<div class="${isDetail ? "detail-no-cover" : "no-cover-box"}">no cover</div>`;
-    }
-
-    function renderPages() {
-      const term = searchInput.value.trim().toLowerCase();
-      const filtered = allPages.filter((p) => {
-        const sec = getPostSection(p);
-        if (activeFilter === "deleted") {
-          if (!isMod || !p.deleted) return false;
-        } else {
-          if (p.deleted) return false;
-          if (activeFilter === "archive" && sec !== "archive") return false;
-          if (activeFilter === "community" && sec !== "community") return false;
-        }
-        if (!term) return true;
-        return `${p.title || ""} ${p.body || ""} ${p.authorName || ""} ${sec}`.toLowerCase().includes(term);
-      });
-
-      if (filtered.length === 0) {
-        postsGrid.innerHTML = `<div style="font-size:13px; color:#e2e8f0;">No archive pages found.</div>`;
-        return;
-      }
-
-      postsGrid.innerHTML = "";
-      filtered.forEach((p) => {
-        const sec = getPostSection(p);
-        const card = document.createElement("article");
-        card.className = "post-card";
-        card.innerHTML = `
-          ${renderCoverBlock(p.coverImage, p.title || "Page", false)}
-          <div class="post-card-footer">
-            <span class="section-tag ${sec}">${sec === "community" ? "Community" : "Archive"}</span>
-            <div class="post-title">${escapeHtml(p.title || "Untitled")}</div>
-          </div>
-        `;
-        card.addEventListener("click", () => openPostModal(p));
-        postsGrid.appendChild(card);
-      });
-    }
-
-    async function loadComments(postId) {
-      const listEl = document.getElementById("commentsList");
-      if (!listEl) return;
-      try {
-        const q = query(collection(db, "pages", postId, "comments"), orderBy("createdAt", "desc"));
-        const snap = await getDocs(q);
-        if (snap.empty) {
-          listEl.innerHTML = `<div style="font-size:12px; color:#94a3b8;">No comments yet.</div>`;
-          return;
-        }
-        listEl.innerHTML = snap.docs.map((d) => {
-          const c = d.data() || {};
-          return `
-            <div class="comment-item">
-              <div class="comment-head">
-                <span>${escapeHtml(c.authorName || "Player")}</span>
-                <span>${formatTime(c.createdAt)}</span>
-              </div>
-              <div>${escapeHtml(c.text || "")}</div>
-            </div>
-          `;
-        }).join("");
-      } catch {
-        listEl.innerHTML = `<div style="font-size:12px; color:#94a3b8;">Could not load comments.</div>`;
-      }
-    }
-
-    async function openPostModal(post) {
-      activePost = post;
-      detailTitle.textContent = post.title || "Untitled";
-      postModal.classList.add("open");
-
-      const sec = getPostSection(post);
-      const likesArr = Array.isArray(post.likes) ? post.likes : [];
-      const hasLiked = !!(currentUser && likesArr.includes(currentUser.uid));
-      const canModerate = !!(isMod || (currentUser && post.authorUid === currentUser.uid));
-
-      postModalBody.innerHTML = `
-        ${renderCoverBlock(post.coverImage, post.title || "Page", true)}
-        <div class="detail-meta">
-          <span>
-            <span class="section-tag ${sec}">${sec === "community" ? "Community" : "Archive"}</span>
-            &nbsp;By <strong>${escapeHtml(post.authorName || "Player")}</strong>
-          </span>
-          <span>${formatTime(post.createdAt)}</span>
-        </div>
-        <div class="detail-body">${escapeHtml(post.body || "")}</div>
-        <div class="action-row">
-          <button type="button" class="btn-blue" id="likePostBtn">${hasLiked ? "Unlike" : "Like"} (${likesArr.length})</button>
-          ${
-            canModerate
-              ? `
-                <select class="section-select" id="postSectionSelect" aria-label="Post section">
-                  <option value="archive" ${sec === "archive" ? "selected" : ""}>Archive</option>
-                  <option value="community" ${sec === "community" ? "selected" : ""}>Community</option>
-                </select>
-                <button type="button" class="btn-red" id="toggleDeletePostBtn">${post.deleted ? "Restore Page" : "Delete Page"}</button>
-              `
-              : ""
-          }
-        </div>
-        <div class="comments-section">
-          <h3>Comments</h3>
-          ${
-            currentUser
-              ? `
-                <form class="comment-form" id="commentForm">
-                  <input type="text" id="commentInput" placeholder="Write a comment..." required />
-                  <button type="submit" class="btn-blue">Post</button>
-                </form>
-              `
-              : `<div style="font-size:12px; color:#94a3b8; margin-bottom:10px;">Sign in on Account to post a comment.</div>`
-          }
-          <div class="comment-list" id="commentsList">
-            <div style="font-size:12px; color:#94a3b8;">Loading comments...</div>
-          </div>
-        </div>
-      `;
-
-      const sectionSelect = document.getElementById("postSectionSelect");
-      if (sectionSelect) {
-        sectionSelect.addEventListener("change", async () => {
-          const nextSection = sectionSelect.value === "community" ? "community" : "archive";
-          try {
-            await updateDoc(doc(db, "pages", post.id), {
-              section: nextSection,
-              category: nextSection
-            });
-            post.section = nextSection;
-            post.category = nextSection;
-            renderPages();
-            await openPostModal(post);
-          } catch (err) {
-            alert(`Error updating section: ${err.message}`);
-          }
-        });
-      }
-
-      const likeBtn = document.getElementById("likePostBtn");
-      if (likeBtn) {
-        likeBtn.addEventListener("click", async () => {
-          if (!currentUser) {
-            alert("Sign in on Account to like pages.");
-            return;
-          }
-          const nextLikes = hasLiked
-            ? likesArr.filter((uid) => uid !== currentUser.uid)
-            : [...likesArr, currentUser.uid];
-          try {
-            await updateDoc(doc(db, "pages", post.id), { likes: nextLikes });
-            post.likes = nextLikes;
-            await openPostModal(post);
-          } catch (err) {
-            alert(`Error updating like: ${err.message}`);
-          }
-        });
-      }
-
-      const delBtn = document.getElementById("toggleDeletePostBtn");
-      if (delBtn) {
-        delBtn.addEventListener("click", async () => {
-          const nextDeleted = !post.deleted;
-          try {
-            await updateDoc(doc(db, "pages", post.id), { deleted: nextDeleted });
-            post.deleted = nextDeleted;
-            renderPages();
-            postModal.classList.remove("open");
-            activePost = null;
-          } catch (err) {
-            alert(`Error updating page: ${err.message}`);
-          }
-        });
-      }
-
-      const commentForm = document.getElementById("commentForm");
-      if (commentForm) {
-        commentForm.addEventListener("submit", async (e) => {
-          e.preventDefault();
-          const input = document.getElementById("commentInput");
-          const text = input.value.trim();
-          if (!text || !currentUser) return;
-          const submitBtn = commentForm.querySelector("button");
-          submitBtn.disabled = true;
-          try {
-            await addDoc(collection(db, "pages", post.id, "comments"), {
-              text,
-              authorName: currentUser.displayName || "Player",
-              authorUid: currentUser.uid,
-              createdAt: serverTimestamp()
-            });
-            input.value = "";
-            await loadComments(post.id);
-          } catch (err) {
-            alert(`Error posting comment: ${err.message}`);
-          } finally {
-            submitBtn.disabled = false;
-          }
-        });
-      }
-
-      await loadComments(post.id);
-    }
-
-    function formatTime(ts) {
-      if (!ts || !ts.toDate) return "just now";
-      return ts.toDate().toLocaleDateString();
-    }
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, (m) => ({
@@ -893,8 +1018,11 @@
       }[m]));
     }
 
-    searchInput.addEventListener("input", renderPages);
-    loadPages();
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    renderGrid();
   </script>
 </body>
 </html>
