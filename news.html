@@ -794,7 +794,10 @@
 
     function formatTime(ts) {
       if (!ts || !ts.toDate) return "just now";
-      return ts.toDate().toLocaleDateString();
+      const d = ts.toDate();
+      const dateStr = d.toLocaleDateString();
+      const timeStr = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      return `${dateStr} · ${timeStr}`;
     }
 
     function escapeHtml(str) {
